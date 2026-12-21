@@ -27,7 +27,8 @@ def collect(work):
     for rel in ('README.md','.gitignore','.gitattributes','Makefile','Cargo.toml','Cargo.lock',
                 'formal/lean-toolchain','formal/lake-manifest.json','formal/lakefile.toml','formal/claims.txt'):
         paths[rel] = ROOT/rel
-    for pattern in ('docs/*.md','docs/reader.png','src/*.rs','tools/*.py','tools/*.md','tools/guide.json','tests/*.rs','tests/*.py',
+    for pattern in ('website/*.py','website/*.js','website/*.css','website/*.cjs','website/*.html',
+                    'website/*.md','docs/*.md','docs/reader.png','src/*.rs','tools/*.py','tools/*.md','tools/guide.json','tests/*.rs','tests/*.py',
                     'reader/*.html','evidence/*.json','evidence/*.pdf','evidence/*.txt','fixtures/*.bfc',
                     'formal/*.md','formal/*.lean','formal/BAIFAIProver/*.lean',
                     'formal/BAIFAIProver/pilot-300.txt','fixtures/*.bf','fixtures/*.json'):

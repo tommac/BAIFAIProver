@@ -1,0 +1,71 @@
+<div class="prover">
+<section class="hero">
+ <div class="wrap proof-intro">
+  <div>
+   <div class="eyebrow">BAIFAI Prover</div>
+   <h1>Check the compiler <em>by hand.</em></h1>
+   <p>Follow one real compiler routine from the number <strong>300</strong> to the bytes <strong>AC 02</strong>. Read every instruction in English or print the calculation and check it with a pencil.</p>
+   <div class="actions">
+    <a class="button primary" href="/prover/reader/">Open the Reader @ARROW@</a>
+    <a class="button" href="/prover/calculation.pdf">Four-page PDF @PDF@</a>
+   </div>
+  </div>
+  <section class="encoder" aria-label="Interactive byte encoder">
+   <div class="routine"><code>bin.uleb128</code><span>Try a number</span></div>
+   <div class="encode-body">
+    <div class="conversion">
+     <label for="decimal">Decimal input<input id="decimal" type="text" inputmode="numeric" maxlength="12" value="300" aria-describedby="problem" autocomplete="off" disabled></label>
+     <span aria-hidden="true">→</span>
+     <div>Hex bytes<output id="result" for="decimal">AC 02</output></div>
+    </div>
+    <p id="problem" role="alert" hidden>Enter a whole number from 0 to 4,294,967,295.</p>
+    <div id="bits" aria-hidden="true">@BITS@</div>
+    <div class="legend"><span>More bytes follow</span><span>Last byte</span></div>
+    <div id="calculation" aria-live="polite"><p>300 = 2 × 128 + 44</p><p>44 + 128 = 172 (AC) · 2 (02)</p></div>
+    <div id="presets" hidden><span>Try</span><button type="button">127</button><button type="button">128</button><button type="button">300</button><button type="button">16384</button></div>
+   </div>
+  </section>
+ </div>
+</section>
+<section class="wrap proof-band" aria-labelledby="how">
+ <div>
+  <div class="eyebrow">Pencil check</div>
+  <h2 id="how">Why two bytes?</h2>
+  <p>A byte holds eight bits. This format uses seven for the number and one to say whether another byte follows. The group containing the lowest seven bits comes first.</p>
+  <p>The calculator above illustrates the rule for unsigned 32-bit numbers. The recording below always uses 300.</p>
+  <a class="textlink" href="/prover/reader/?module=4&amp;function=bin.uleb128">Read the encoder line by line @ARROW@</a>
+ </div>
+ <ol class="reason">
+  <li><h3>Split the number</h3><p>Divide 300 by 128. The quotient is 2 and the remainder is 44. The encoder writes the remainder first.</p></li>
+  <li><h3>Mark the first byte</h3><p>There’s still a 2 to write. Set the high bit by adding 128 to 44. That gives 172, written <code>AC</code> in hexadecimal. The final 2 fits in seven bits, so write <code>02</code>.</p></li>
+  <li><h3>Read it back</h3><p>Remove the high bit and combine the two groups.</p><strong>(172 − 128) + 2 × 128 = 300</strong></li>
+ </ol>
+</section>
+<section class="trace" aria-labelledby="trace">
+ <div class="wrap">
+  <div class="eyebrow">Archived compiler · 92054d7</div>
+  <h2 id="trace">Follow all 51 rows</h2>
+  <p>These rows include 37 instructions and block exits, plus 14 events that track calls, loops and the final result. Each group opens to show the exact record beside its English reading.</p>
+  <div class="trace-links"><a href="/prover/trace.txt">Original trace</a><a href="/prover/rules.txt">Paper rules</a><a href="/prover/worksheet.txt">Review sheet</a><button id="expand" type="button" hidden>Expand all</button></div>
+  <div id="journal">@TRACE@</div>
+  <p class="key"><code>F</code> counts a function step. <code>%5</code> names a register. <code>X2@48</code> means two bytes created on row 48. Each instruction address is a decimal offset into the <a href="https://github.com/tommac/baifai/blob/92054d7585a73d4b097bd2fd422bffffcf3c63d6/examples/selfhost.bf">archived binary</a>.</p>
+ </div>
+</section>
+<section class="wrap proof-band scope" aria-labelledby="scope">
+ <div>
+  <div class="eyebrow">Evidence and limits</div>
+  <h2 id="scope">What has been proved?</h2>
+  <p>One trace explains one execution under the stated VM rules. To check it on paper, compare the instructions on page two of the PDF with the recorded steps and reconstruct each result before reading the next row.</p>
+  <p>The paper example assumes the printed code comes from the named compiler. You can also compare the <a href="https://github.com/tommac/baifai/blob/92054d7585a73d4b097bd2fd422bffffcf3c63d6/examples/selfhost.wire.json">wire source</a> and binary independently.</p>
+ </div>
+ <div class="claims">
+  <h3>Lean proofs</h3>
+  <p>Lean checks a model of the encoder, including how its output decodes, and a model of this exact run. Read the <a href="/prover/argument.txt">step-by-step argument</a> and <a href="/prover/lean.txt">proof audit</a> to see the assumptions.</p>
+  <h3>Compiler builds</h3>
+  <p>Two compiler versions reproduced themselves byte for byte. The companion replayed 808,536,085 rows across 13 builds. The <a href="/prover/passes.txt">pass index</a> gives the row ranges for each stage.</p>
+  <h3>Work still open</h3>
+  <p>The compiler entry proof assumes four pass specifications. Proving that the actual passes meet them and that the full VM agrees with the model remains open. Replay also relies on the recording software and its host.</p>
+  <a class="textlink" href="/prover/reader/?module=3&amp;function=selfhost.compile_wire_to_bf">Explore the four passes @ARROW@</a>
+ </div>
+</section>
+</div>

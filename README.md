@@ -2,7 +2,7 @@
 
 Read a [BAIFAI](https://github.com/tommac/baifai) program in plain English, follow it one instruction at a time, and check the compiler's work on paper. This companion runs separately from the language repository.
 
-**Start with [the offline BAIFAI Reader](reader/BAIFAI-Reader.html)**. Download the raw HTML file and open it in a current browser. It contains the guide, both compiler versions and seven worked runs. Everything stays on your machine. To read directly on GitHub, try [factorial](docs/FACTORIAL.md), [guarded division](docs/COMPACT.md), [the four compiler passes](docs/COMPILER-ENTRY.md) or [all 51 rows of a byte calculation](docs/ENCODE-300.md).
+**[Try BAIFAI Prover on baifai.dev](https://baifai.dev/prover/)** or [open the online Reader](https://baifai.dev/prover/reader/). To use the [offline Reader](reader/BAIFAI-Reader.html), download the raw HTML file and open it in a current browser. It contains the guide, both compiler versions and seven worked runs. Everything stays on your machine. To read directly on GitHub, try [factorial](docs/FACTORIAL.md), [guarded division](docs/COMPACT.md), [the four compiler passes](docs/COMPILER-ENTRY.md) or [all 51 rows of a byte calculation](docs/ENCODE-300.md).
 
 ## A first example
 
@@ -59,6 +59,8 @@ Expect `ac 02`, 37 functional steps, no contract steps and 51 total rows. The [r
 | Guide | Contents |
 | --- | --- |
 | [BAIFAI Reader](docs/READER.md) | Reading key, examples, compact syntax, wire JSON, recorded paths and exports |
+| [Lean and AnTT](docs/PROVERS.md) | Proof assistant decision and a proposed cross-check for the byte decoder |
+| [Website](website/README.md) | Build the public section, integrate it into site releases and check the result |
 | [Reproduce the results](docs/REPRODUCE.md) | Installation, tests, packaged examples, full builds and disk requirements |
 | [Command reference](docs/COMMANDS.md) | Inputs, outputs, exit status, recovery and troubleshooting |
 | [How the system fits together](docs/ARCHITECTURE.md) | Modules, file formats, boundaries and how to extend the reader |

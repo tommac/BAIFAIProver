@@ -1,0 +1,99 @@
+.proof-intro,.proof-band{display:grid;grid-template-columns:1fr 1.04fr;gap:7%;padding-block:clamp(50px,6vw,90px);align-items:center}
+.proof-intro{min-height:500px}
+.proof-intro h1{max-width:15ch}
+.prover p{font-size:17px;line-height:1.65;color:var(--muted);margin:15px 0 20px;max-width:70ch}
+.proof-intro>div>p{font-size:clamp(17px,1.45vw,20px);margin-top:22px;max-width:44ch}
+.prover .button{padding-inline:18px;gap:12px}
+.prover .actions{flex-wrap:wrap}
+.prover .encoder{background:#0e2235;color:#edf5fa;border-radius:16px;box-shadow:0 18px 34px -21px #071c3299;border:1px solid #25435c;overflow:hidden;min-width:0}
+.routine,.conversion,.legend,#presets,.trace-links{display:flex;align-items:center;gap:14px}
+.routine{padding:15px 6%;border-bottom:1px solid #2b4255;justify-content:space-between;font-size:14px;color:#b4cbd9}
+.prover code,.routine code,#calculation{font-family:var(--mono)}
+.routine code{color:#92eed5;font-size:15px}
+.encode-body{padding:22px 6% 23px}
+.conversion{font-size:14px;color:#c2d6e4;align-items:flex-start;gap:5%}
+.conversion label{width:43%}
+.conversion>div{flex:1;min-width:0}
+.conversion>span{font:26px var(--mono);padding-top:37px;color:#adc7d6}
+.conversion input,.conversion output{display:block;color:#fff;font:600 clamp(17px,1.95vw,26px)/1.3 var(--mono);width:100%;height:auto;margin-top:7px;padding:9px 0}
+.conversion input{background:#182e43;border:1px solid #678399;border-radius:6px;padding:8px 11px}
+.conversion output{color:#92eed5;overflow-wrap:anywhere}
+#bits{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap}
+#bits div{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;flex:1 0 41%;max-width:calc(50% - 7px)}
+#bits span{background:#213950;font:600 16px/2.1 var(--mono);text-align:center;border-radius:4px}
+#bits span:first-child,.legend span:before{background:#92eed5;color:#0e2235}
+#bits .more span:first-child,.legend span:first-child:before{background:#f7c472}
+.legend{color:#c2d6e4;font-size:13px;margin-top:10px;flex-wrap:wrap;gap:4px 18px}
+.legend span:before{content:"";width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:7px}
+#calculation{border-top:1px solid #314b60;margin-top:18px;padding-top:14px}
+#calculation p,#problem{margin:0;color:#edf5fa;font-size:15px}
+#problem{color:#ffd592;margin-top:10px}
+#presets{margin-top:18px;gap:9px;color:#b6d0df;font-size:13px;flex-wrap:wrap}
+#presets button{font:14px var(--mono);border:1px solid #537086;border-radius:5px;padding:5px 10px;color:white}
+#presets button:hover{background:#2a465c}
+.proof-band{align-items:start;grid-template-columns:.9fr 1.15fr;gap:9%}
+.proof-band h2,.trace h2{font-size:clamp(31px,3vw,42px)}
+.prover h3{font-size:22px}
+.prover p a,.trace-links a,.trace-links button{font-weight:650;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
+.prover p code,.reason strong{color:var(--text);font-size:.92em}
+.reason{margin:0;padding:0;counter-reset:step}
+.reason li{padding:0 0 30px 58px;list-style:none;position:relative;counter-increment:step}
+.reason li:last-child{padding-bottom:0}
+.reason li:before{content:counter(step);display:grid;place-items:center;color:var(--sea);background:var(--tint);border-radius:50%;position:absolute;width:38px;height:38px;left:0;top:-5px;font:650 17px var(--mono)}
+.reason li:not(:last-child):after{content:"";position:absolute;top:38px;bottom:10px;left:18px;border-left:2px solid var(--line)}
+.reason p,.claims p{margin:10px 0 0}
+.reason strong{display:block;margin-top:10px;font:600 17px var(--mono);color:var(--sea)}
+.trace{background:var(--wash);border-block:1px solid var(--line);padding-block:clamp(45px,5vw,72px)}
+.trace-links{flex-wrap:wrap;gap:8px 23px;margin-bottom:22px;font-size:15px}
+.trace-links button{margin-left:auto}
+.trace .key{font-size:15px;margin-bottom:0}
+#journal{border-radius:12px;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+#journal details+details,#journal li{border-top:1px solid var(--line)}
+#journal summary{cursor:pointer;padding:17px 24px;font-size:18px;font-weight:650}
+#journal summary:hover{color:var(--sea)}
+#journal summary span{font:600 14px var(--mono);color:var(--sea);display:inline-block;width:112px}
+#journal ol{list-style:none;padding:0;margin:0}
+#journal li{display:grid;grid-template-columns:1fr 1.16fr;gap:4%;padding:13px 24px;font-size:16px;align-items:center;overflow-wrap:anywhere}
+#journal li code{font-size:14px;color:var(--muted);white-space:pre-wrap}
+.claims h3:not(:first-child){margin-top:29px}
+.claims a.textlink{margin-top:18px}
+@media(max-width:980px){
+ .proof-intro,.proof-band{gap:5%;grid-template-columns:1fr 1fr}
+ .prover .button{font-size:14px;padding-inline:12px;gap:7px}
+ .conversion input,.conversion output{font-size:16px}
+}
+@media(max-width:790px){
+ .proof-intro,.proof-band{grid-template-columns:minmax(0,1fr);gap:39px}
+ .proof-intro h1{max-width:17ch;font-size:clamp(38px,8.6vw,55px)}
+ .proof-intro>div>p{max-width:100%}
+ .proof-intro,.proof-band,.trace{padding-block:42px}
+ .prover .actions{margin-top:22px}
+ .reason li{padding-left:48px}
+ .prover p{font-size:16px}
+ #journal li{grid-template-columns:minmax(0,1fr);gap:4px;padding:13px 15px}
+ #journal summary{padding:15px;font-size:16px}
+ #journal summary span{display:block;margin:-19px 0 5px 18px}
+ #journal summary{padding-left:16px}
+ #journal summary::marker{font-size:13px}
+ .trace-links button{margin-left:0}
+}
+@media(max-width:480px){
+ .prover .button{padding-inline:11px;font-size:13px}
+ .conversion{gap:3%}
+ .conversion>span{font-size:18px}
+ .conversion input{padding:9px 5px}
+ #bits{gap:8px}
+ #bits span{font-size:13px}
+ #bits div{gap:2px;max-width:calc(50% - 4px)}
+ #presets button{font-size:13px;padding:5px 7px}
+ .routine code,#calculation p{font-size:13px}
+ .legend{font-size:12px}
+}
+@media print{
+ header,footer,dialog,.encoder,.actions,.trace-links,.textlink{display:none!important}
+ .prover .wrap{width:100%}
+ .proof-intro,.proof-band,.trace{display:block;padding-block:15px}
+ .prover p,#journal li,#journal li code{font-size:10pt}
+ #journal li{break-inside:avoid;padding:5px 10px}
+ #journal{overflow:visible}
+}

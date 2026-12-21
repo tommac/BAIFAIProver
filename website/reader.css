@@ -1,0 +1,13 @@
+header a{font:600 19px/1.3 var(--mono);text-decoration:none;color:white}
+header a:hover{text-decoration:underline}
+header a em{font-weight:normal}
+header a:focus-visible{outline:2px solid white}
+[data-theme=dark]{color-scheme:dark;--paper:#0b1926;--wash:#102334;--ink:#edf6fa;--light:#adc2d2;--teal:#5be2cb;--line:#294458;--mint:#173f42;--accent:#ffc280}
+[data-theme=dark] #list button:hover,[data-theme=dark] #list button[aria-current=true]{background:#173f42;color:#edf6fa}
+[data-theme=dark] #list small,[data-theme=dark] input::placeholder{color:#adc2d2}
+@media(max-width:480px){header{gap:8px;padding:0 10px}header svg{display:none}header a,header a em{font-size:15px}header button{padding:6px}header .spacer{display:none}header a{margin-right:auto}}
+[data-theme=dark] .code,[data-theme=dark] .head{background:#102334}
+[data-theme=dark] .link{background:#173f42}
+[data-theme=dark] code{color:#d0e6ef}
+[data-theme=dark] .selected code,[data-theme=dark] .selected .where,[data-theme=dark] .selected details{color:#5c3817}
+@media(max-width:375px){header a,header a em{font-size:13px}header button{font-size:11px}}
