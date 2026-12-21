@@ -1,0 +1,298 @@
+output/current/stage1
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     b30930b1ed42db0d875603e8c1ea4d853a13338f2e8a99d20629684a2d856ca7
+Output    4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 52511622 (52511619 rows), volumes 1 to 106
+   X885402@0 -> tag1@52511620
+2. hash.integrate_wire_doc at byte 70395
+   Rows 52511627 to 123092236 (70580610 rows), volumes 106 to 247
+   T4@52511625 -> tag1@123092234
+3. check.check_module at byte 123538
+   Rows 123092241 to 139772888 (16680648 rows), volumes 247 to 280
+   T5@123092239 -> tag1@139772886
+4. bf.encode_module at byte 24879
+   Rows 139772893 to 167268660 (27495768 rows), volumes 280 to 335
+   T5@123092239 -> X171823@167268658
+
+output/current/stage2
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     c583f7d9379c0a9c5d17d1ca4d95e36d811ea60bb085b976bd6f7081e6a7e63c
+Output    4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 27616782 (27616779 rows), volumes 1 to 56
+   X434755@0 -> tag1@27616780
+2. hash.integrate_wire_doc at byte 69568
+   Rows 27616787 to 98197476 (70580690 rows), volumes 56 to 197
+   T4@27616785 -> tag1@98197474
+3. check.check_module at byte 128172
+   Rows 98197481 to 114878128 (16680648 rows), volumes 197 to 230
+   T5@98197479 -> tag1@114878126
+4. bf.encode_module at byte 25493
+   Rows 114878133 to 142373900 (27495768 rows), volumes 230 to 285
+   T5@98197479 -> X171823@142373898
+
+output/current/stage3
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     c583f7d9379c0a9c5d17d1ca4d95e36d811ea60bb085b976bd6f7081e6a7e63c
+Output    4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 27616782 (27616779 rows), volumes 1 to 56
+   X434755@0 -> tag1@27616780
+2. hash.integrate_wire_doc at byte 69568
+   Rows 27616787 to 98197476 (70580690 rows), volumes 56 to 197
+   T4@27616785 -> tag1@98197474
+3. check.check_module at byte 128172
+   Rows 98197481 to 114878128 (16680648 rows), volumes 197 to 230
+   T5@98197479 -> tag1@114878126
+4. bf.encode_module at byte 25493
+   Rows 114878133 to 142373900 (27495768 rows), volumes 230 to 285
+   T5@98197479 -> X171823@142373898
+
+output/current/example-core
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     ff96fbee92e8d02cd21326766775506a8f4883c443012e2d04eabd045d01ecba
+Output    5f072da687e9f75415547369445f561c67b22eea5cfc859d4db5abf3c3483f44
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 188212 (188209 rows), volumes 1 to 1
+   X3694@0 -> tag1@188210
+2. hash.integrate_wire_doc at byte 69568
+   Rows 188217 to 503253 (315037 rows), volumes 1 to 2
+   T4@188215 -> tag1@503251
+3. check.check_module at byte 128172
+   Rows 503258 to 595721 (92464 rows), volumes 2 to 2
+   T5@503256 -> tag1@595719
+4. bf.encode_module at byte 25493
+   Rows 595726 to 783478 (187753 rows), volumes 2 to 2
+   T5@503256 -> X1230@783476
+
+output/current/example-io
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     0e784fae4c8055c5fc2470f8a99caf0677c3631ab96b15781f109e8e706fb6c7
+Output    678d53d8a241d08804246defb4e52327f9524bcc0719964467eeb922d144e770
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 42290 (42287 rows), volumes 1 to 1
+   X1020@0 -> tag1@42288
+2. hash.integrate_wire_doc at byte 69568
+   Rows 42295 to 105258 (62964 rows), volumes 1 to 1
+   T4@42293 -> tag1@105256
+3. check.check_module at byte 128172
+   Rows 105263 to 135380 (30118 rows), volumes 1 to 1
+   T5@105261 -> tag1@135378
+4. bf.encode_module at byte 25493
+   Rows 135385 to 190390 (55006 rows), volumes 1 to 1
+   T5@105261 -> X365@190388
+
+output/current/example-holes
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     cb2df34a357015f3c839b72ccd085d312750a36553094cf89e08f15b11d9f91c
+Output    2bb20f1a7c821bfed6303d4a4e7fcbe227b6b907a44f3d3308cb5be431fc7723
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 73503 (73500 rows), volumes 1 to 1
+   X1614@0 -> tag1@73501
+2. hash.integrate_wire_doc at byte 69568
+   Rows 73508 to 197839 (124332 rows), volumes 1 to 1
+   T4@73506 -> tag1@197837
+3. check.check_module at byte 128172
+   Rows 197844 to 249089 (51246 rows), volumes 1 to 1
+   T5@197842 -> tag1@249087
+4. bf.encode_module at byte 25493
+   Rows 249094 to 333698 (84605 rows), volumes 1 to 1
+   T5@197842 -> X572@333696
+
+output/current/example-raytracer
+BAIFAIProver / Pass index / inclusive rows
+Compiler  4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0
+Input     b51557a205a807c5c81be7309c6655e3c63f8734eec4696053581924cd07f176
+Output    a4a707a9cc5352217ee1004baf1140de46e0a3becb1602762a6ae139dd2a167f
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 122100
+   Rows 4 to 2081023 (2081020 rows), volumes 1 to 5
+   X35436@0 -> tag1@2081021
+2. hash.integrate_wire_doc at byte 69568
+   Rows 2081028 to 5288905 (3207878 rows), volumes 5 to 11
+   T4@2081026 -> tag1@5288903
+3. check.check_module at byte 128172
+   Rows 5288910 to 5831072 (542163 rows), volumes 11 to 12
+   T5@5288908 -> tag1@5831070
+4. bf.encode_module at byte 25493
+   Rows 5831077 to 7593021 (1761945 rows), volumes 12 to 16
+   T5@5288908 -> X11453@7593019
+
+output/archived/stage2
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     1010980afc41977c2c7c069aad404df5b8535b6c9ab6515e0cd87310e8996e71
+Output    be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 56556509 (56556506 rows), volumes 1 to 114
+   X960969@0 -> tag1@56556507
+2. hash.integrate_wire_doc at byte 70395
+   Rows 56556514 to 125914363 (69357850 rows), volumes 114 to 252
+   T4@56556512 -> tag1@125914361
+3. check.check_module at byte 123538
+   Rows 125914368 to 142311265 (16396898 rows), volumes 252 to 285
+   T5@125914366 -> tag1@142311263
+4. bf.encode_module at byte 24879
+   Rows 142311270 to 169359805 (27048536 rows), volumes 285 to 339
+   T5@125914366 -> X169121@169359803
+
+output/archived/stage3
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     1010980afc41977c2c7c069aad404df5b8535b6c9ab6515e0cd87310e8996e71
+Output    be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 56556509 (56556506 rows), volumes 1 to 114
+   X960969@0 -> tag1@56556507
+2. hash.integrate_wire_doc at byte 70395
+   Rows 56556514 to 125914363 (69357850 rows), volumes 114 to 252
+   T4@56556512 -> tag1@125914361
+3. check.check_module at byte 123538
+   Rows 125914368 to 142311265 (16396898 rows), volumes 252 to 285
+   T5@125914366 -> tag1@142311263
+4. bf.encode_module at byte 24879
+   Rows 142311270 to 169359805 (27048536 rows), volumes 285 to 339
+   T5@125914366 -> X169121@169359803
+
+output/archived/example-core
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     ff96fbee92e8d02cd21326766775506a8f4883c443012e2d04eabd045d01ecba
+Output    5f072da687e9f75415547369445f561c67b22eea5cfc859d4db5abf3c3483f44
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 188008 (188005 rows), volumes 1 to 1
+   X3694@0 -> tag1@188006
+2. hash.integrate_wire_doc at byte 70395
+   Rows 188013 to 503049 (315037 rows), volumes 1 to 2
+   T4@188011 -> tag1@503047
+3. check.check_module at byte 123538
+   Rows 503054 to 595517 (92464 rows), volumes 2 to 2
+   T5@503052 -> tag1@595515
+4. bf.encode_module at byte 24879
+   Rows 595522 to 783274 (187753 rows), volumes 2 to 2
+   T5@503052 -> X1230@783272
+
+output/archived/example-io
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     0e784fae4c8055c5fc2470f8a99caf0677c3631ab96b15781f109e8e706fb6c7
+Output    678d53d8a241d08804246defb4e52327f9524bcc0719964467eeb922d144e770
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 42233 (42230 rows), volumes 1 to 1
+   X1020@0 -> tag1@42231
+2. hash.integrate_wire_doc at byte 70395
+   Rows 42238 to 105201 (62964 rows), volumes 1 to 1
+   T4@42236 -> tag1@105199
+3. check.check_module at byte 123538
+   Rows 105206 to 135323 (30118 rows), volumes 1 to 1
+   T5@105204 -> tag1@135321
+4. bf.encode_module at byte 24879
+   Rows 135328 to 190333 (55006 rows), volumes 1 to 1
+   T5@105204 -> X365@190331
+
+output/archived/example-holes
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     cb2df34a357015f3c839b72ccd085d312750a36553094cf89e08f15b11d9f91c
+Output    2bb20f1a7c821bfed6303d4a4e7fcbe227b6b907a44f3d3308cb5be431fc7723
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 73410 (73407 rows), volumes 1 to 1
+   X1614@0 -> tag1@73408
+2. hash.integrate_wire_doc at byte 70395
+   Rows 73415 to 197746 (124332 rows), volumes 1 to 1
+   T4@73413 -> tag1@197744
+3. check.check_module at byte 123538
+   Rows 197751 to 248996 (51246 rows), volumes 1 to 1
+   T5@197749 -> tag1@248994
+4. bf.encode_module at byte 24879
+   Rows 249001 to 333605 (84605 rows), volumes 1 to 1
+   T5@197749 -> X572@333603
+
+output/archived/example-raytracer
+BAIFAIProver / Pass index / inclusive rows
+Compiler  be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b
+Input     b51557a205a807c5c81be7309c6655e3c63f8734eec4696053581924cd07f176
+Output    a4a707a9cc5352217ee1004baf1140de46e0a3becb1602762a6ae139dd2a167f
+
+Check each address against the alias table. Each interval runs from ENTER D1 to LEAVE D1.
+The gaps contain the entry function, including call sites, bindings and the final halt.
+This index locates evidence. Replay the underlying rows to establish the calculation.
+
+1. wire.parse_document at byte 103448
+   Rows 4 to 2080153 (2080150 rows), volumes 1 to 5
+   X35436@0 -> tag1@2080151
+2. hash.integrate_wire_doc at byte 70395
+   Rows 2080158 to 5288035 (3207878 rows), volumes 5 to 11
+   T4@2080156 -> tag1@5288033
+3. check.check_module at byte 123538
+   Rows 5288040 to 5830202 (542163 rows), volumes 11 to 12
+   T5@5288038 -> tag1@5830200
+4. bf.encode_module at byte 24879
+   Rows 5830207 to 7592151 (1761945 rows), volumes 12 to 16
+   T5@5288038 -> X11453@7592149

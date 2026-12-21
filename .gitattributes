@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bf binary
+*.pdf binary
+fixtures/*.json -text
+reader/BAIFAI-Reader.html linguist-generated=true
+docs/FACTORIAL.md linguist-generated=true
+docs/COMPACT.md linguist-generated=true
+docs/COMPILER-ENTRY.md linguist-generated=true
+docs/ENCODE-300.md linguist-generated=true
+evidence/** linguist-generated=true

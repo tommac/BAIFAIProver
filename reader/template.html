@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BAIFAI Reader</title>
+<style>
+:root{--paper:#fffefa;--wash:#f5f5ef;--ink:#162f31;--light:#556965;--teal:#006755;--mint:#dcf1e7;--line:#d9e1d9;--accent:#ae531f;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit} button,select{cursor:pointer} button{background:none;border:0;padding:0} button:hover{color:var(--teal)}
+:focus-visible{outline:3px solid #e9a34b;outline-offset:3px} [hidden]{display:none!important}
+header{height:72px;background:#123536;color:white;display:flex;align-items:center;padding:0 4%;gap:15px}
+header strong{font:600 19px/1.3 var(--mono);letter-spacing:1px}
+header em{font:italic 23px Georgia,serif;letter-spacing:0;color:#d4eee0}
+header button{color:white;font-size:14px;padding:7px 12px;border:1px solid #61807d;border-radius:6px}header button:hover{background:#315451;color:white}
+.spacer{flex:1}
+#layout{max-width:1600px;margin:auto;display:grid;grid-template-columns:clamp(270px,24vw,350px) minmax(0,1fr)}
+aside{height:calc(100vh - 72px);position:sticky;top:0;background:var(--wash);border-right:1px solid var(--line);padding:30px 20px;display:flex;flex-direction:column;gap:12px}
+label,.eyebrow,.cap{font-weight:650;color:var(--teal);font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
+select,input{width:100%;min-height:43px;background:var(--paper);border:1px solid #bccac2;border-radius:6px;padding:8px 10px;font-size:14px}
+select{font-weight:600}input::placeholder{color:#5a7169}
+#count{color:var(--light);font-size:13px}
+#list{overflow:auto;min-height:0;flex:1;margin:0 -7px;padding:2px 7px}
+#list button{display:flex;align-items:center;gap:7px;text-align:left;padding:11px 9px;width:100%;font:13px/1.55 var(--mono);overflow-wrap:anywhere;border-radius:5px}
+#list button:hover{background:#edf1e9}#list [aria-current=true],#list [aria-current=true]:hover{background:var(--mint);font-weight:700;color:#075b4c}
+.dot{background:var(--teal);border-radius:50%;width:6px;height:6px;flex-shrink:0}
+#list small{color:#7b5740;font:11px var(--mono);flex-shrink:0}
+aside footer{border-top:1px solid var(--line);padding-top:14px;color:var(--light);font-size:12px}
+main{min-width:0;padding:40px clamp(24px,4vw,75px) 70px;overflow-wrap:anywhere}
+h1{margin:10px 0 14px;font:normal clamp(32px,3.8vw,54px)/1.15 Georgia,serif;letter-spacing:-.035em}
+p{margin:10px 0}#summary{font-size:18px;max-width:72ch}
+#example{margin:22px 0 14px;padding:14px 19px;border-left:3px solid #d1883d;background:#fcf1dc;font:19px/1.5 Georgia,serif;color:#613b18}
+#facts{margin:20px 0;color:var(--light);font-size:14px}#facts strong{font-weight:600;color:var(--ink);margin-right:12px}
+.fact{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:6px 0}
+.link{color:var(--teal);font:13px/1.6 var(--mono);background:#eef5ef;border-radius:4px;padding:1px 7px;text-align:left;overflow-wrap:anywhere}
+.link:hover{text-decoration:underline}
+nav{display:flex;gap:27px;flex-wrap:wrap;border-bottom:1px solid #bccbc4;margin:26px 0 0}
+nav button{font-size:14px;font-weight:600;color:var(--light);padding:9px 0 11px;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+#toolbar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:19px;color:var(--light);font-size:13px}
+#toolbar button,#toolbar select,#toolbar input{width:auto;font-size:13px;min-height:34px;padding:5px 9px;background:var(--paper);border:1px solid #bccbc4;border-radius:6px}
+#toolbar input{width:100px}
+#toolbar button:disabled{opacity:.4;cursor:default}
+#toolbar.stuck{position:sticky;top:0;background:var(--paper);z-index:3;padding:10px 0;border-bottom:1px solid var(--line)}
+h2{font:normal 24px/1.25 Georgia,serif;letter-spacing:-.015em;margin:30px 0 12px}
+.group{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:43% 57%;border-bottom:1px solid var(--line);scroll-margin:100px}
+.row:last-child{border:none}
+.row>div{padding:14px 17px;min-width:0}
+.code{background:#f6f7f2;border-right:1px solid var(--line)}
+code,pre{font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+code{color:#274c4c}
+.where{font:12px/1.4 var(--mono);color:var(--teal);display:block;margin-bottom:5px}
+.explain{align-self:center;font-size:15px}.explain .link{display:block;margin-top:8px}
+.head{font-size:11px;font-weight:bold;letter-spacing:1.1px;text-transform:uppercase;color:var(--light);background:#eff2eb}
+.head>div{padding:9px 17px}
+.hide-code .row{grid-template-columns:1fr}.hide-code .row>div:first-child{display:none}
+.selected .code,.selected .explain,.row.selected{background:#fff1d5;color:#5c3817}
+.row.selected{box-shadow:inset 4px 0 #c16c25}
+pre{padding:17px;background:var(--wash);border-radius:7px;border:1px solid var(--line)}
+details{font-size:13px;color:var(--light)}summary{cursor:pointer;color:var(--teal)}
+#details{border-top:1px solid var(--line);margin-top:36px;padding-top:18px}
+dialog{max-width:min(92vw,560px);border:0;border-radius:14px;background:var(--paper);color:var(--ink);padding:22px 32px}
+dialog h2{margin:4px 0 18px}dialog::backdrop{background:#10353682}
+dialog button{float:right;color:var(--teal);font-weight:600}
+dt{font:bold 14px var(--mono);margin-top:12px}dd{margin:2px 0}
+@media(max-width:800px){
+header{height:62px;gap:10px;padding:0 15px}header svg{width:25px}header strong{font-size:16px}header em{font-size:19px}
+header button{font-size:12px;padding:5px 8px}
+#layout{display:block}aside{position:static;height:auto;gap:8px;padding:15px 18px;display:grid;grid-template-columns:1fr minmax(0,1fr)}
+aside label,aside footer{display:none}#list,#count{grid-column:1/-1}#list{display:flex;overflow-x:auto;padding:0 6px}
+#list button{width:auto;flex-shrink:0;padding:7px 9px}main{padding:25px 18px}
+#summary{font-size:16px}nav{gap:18px}nav button{font-size:13px}
+.row{grid-template-columns:100%}.row>div{padding:11px 13px}.code{border-right:none}.head{display:none}.where{display:inline-block;margin-right:10px}
+}
+@media print{
+header,aside,nav,#toolbar,#help,#details{display:none!important}
+#layout{display:block}main{padding:0}h1{font-size:26pt}#summary{font-size:12pt}
+.row{break-inside:avoid;grid-template-columns:43% 57%}.row>div{padding:6px}.explain,code,pre{font-size:9pt}.group{overflow:visible}h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<path d="M18 10 Q10 5 3 8V28Q11 25 18 30Q25 25 33 28V8Q26 5 18 10V30" stroke="#d2efe0" stroke-width="2"/>
+<path d="M7 13L11 16L7 19M12 20H15M22 14L29 12M22 18L29 16M22 22L27 21" stroke="#eda65d" stroke-width="1.7"/></svg>
+<strong>BAIFAI <em>Reader</em></strong><span class="spacer"></span><button id="key">Reading key</button><button id="print">Print</button>
+</header>
+<div id="layout">
+<aside>
+<label for="module">Choose a module</label><select id="module" aria-label="Module"></select>
+<input id="search" type="search" autocomplete="off" placeholder="Find a function or idea…" aria-label="Find a function or idea">
+<div id="count"></div>
+<div id="list" aria-label="Functions and tests"></div>
+<footer>● &nbsp;Includes a recorded example<br>English is a reading aid. Check the instructions and the rulebook for evidence.</footer>
+</aside>
+<main>
+<div class="eyebrow" id="crumb">Opening the guide…</div>
+<h1 id="title"></h1>
+<p id="summary"></p><div id="example" hidden></div><div id="facts"></div>
+<nav aria-label="Reading mode">
+<button id="read">Line by line</button><button id="run">Follow a run</button><button id="source">Source</button>
+</nav>
+<div id="toolbar"></div><div id="rows"></div>
+<details id="details"><summary>Source and evidence</summary><div id="provenance"></div></details>
+<noscript>The interactive reader requires JavaScript. The Markdown guide and four-page PDF can be read without it.</noscript>
+</main>
+</div>
+<dialog id="help">
+<form method="dialog"><button>Close ×</button></form><h2>Reading key</h2>
+<p>Start with what the function does. Read each row from left to right. The same number can mean different things depending on the symbol in front of it.</p>
+<dl>
+<dt>[1, "sub", "$0", 1]</dt><dd>Subtract one from the first input and put the answer in %1.</dd>
+<dt>$0, $1, $ret</dt><dd>The first input, the second input and the value being returned. Compact code can also use $r for the result.</dd>
+<dt>%2, ^0, B1</dt><dd>Saved value 2, first value passed into the current block, and block 1. A jump chooses the next block. Counting starts at zero.</dd>
+<dt>Checks and measures</dt><dd>An input check runs before the body. A result check runs after it. A decreasing measure helps detect loops or recursive calls that fail to make progress.</dd>
+<dt>Tag, Some, None</dt><dd>A tag selects one alternative. For an optional value, tag 1 means there is a value, and tag 0 means there is none. Other choices have their own meanings.</dd>
+<dt>F, C, X2@48</dt><dd>F counts a calculation step. C counts a contract step. X2@48 means two bytes whose value was defined on row 48.</dd>
+</dl>
+<p>Only one path runs for a particular input. “Line by line” shows the available paths. “Follow a run” shows recorded events in the order they actually occurred.</p>
+</dialog>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
+const button=(label,fn,cls)=>{const b=el('button',label,cls);b.onclick=fn;return b};
+const opt=(select,label,value)=>{const o=el('option',label);o.value=value;select.append(o)};
+let modules,mod,current,mode='read',plain=false,step=0,initial;
+const favorites=['math.factorial','safe_div','selfhost.compile_wire_to_bf','bin.uleb128','bin.u8'];
+function list(){
+  const q=$('search').value.trim().toLowerCase();
+  const matches=mod.functions.filter(f=>[f.name,...f.aliases,f.summary,...f.calls].some(v=>v.toLowerCase().includes(q)));
+  $('list').replaceChildren();
+  $('count').textContent=matches.length+' of '+mod.functions.length+' functions and tests';
+  if(!matches.length)$('list').append(el('div','No matches. Try another word.'));
+  for(const f of matches){
+    const b=button('',()=>choose(f.name));b.setAttribute('aria-current',String(f===current));
+    if(f.run)b.append(el('span',undefined,'dot'));
+    b.append(el('span',f.name));
+    if(f.kind==='test')b.append(el('small','test'));
+    $('list').append(b);
+  }
+}
+function choose(name){
+  const f=mod.functions.find(x=>x.name===name);
+  if(!f)return;
+  current=f;mode='read';step=0;
+  $('search').value='';list();
+  const b=$('list').querySelector('[aria-current=true]');
+  if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('crumb').textContent=mod.title+'   /   '+(f.kind==='test'?'Test':'Function');
+  $('title').textContent=f.name;
+  $('summary').textContent=f.summary;
+  $('example').hidden=!f.example;$('example').textContent=f.example;
+  $('run').hidden=!f.run;$('details').open=false;
+  $('facts').replaceChildren();
+  for(const [key,vals,links] of [['Inputs',f.inputs],['Returns',f.output?[f.output]:[]],['Effects',f.effects],
+      ['Also named',f.aliases],['Calls',f.calls,true],['Called by',f.callers,true]]){
+    if(!vals.length)continue;
+    const box=el(vals.length>7?'details':'div',undefined,'fact');
+    box.append(el(vals.length>7?'summary':'strong',vals.length>7?key+' ('+vals.length+')':key));
+    for(const v of vals){
+      if(links&&mod.functions.some(x=>x.name===v)){
+        box.append(v===f.name?el('span','itself'):button(v,()=>choose(v),'link'));
+      }else box.append(el('span',v));
+    }
+    $('facts').append(box);
+  }
+  const info=[mod.profile+' · '+f.basis+'. English helps interpret the instructions. The proof obligations remain separate.',
+              'Source SHA-256  '+mod.source_sha256];
+  if(mod.image_sha256)info.push((mod.matched?'Matched binary':'Reconstructed binary')+' SHA-256  '+mod.image_sha256);
+  if(f.key)info.push('Node  '+f.key, f.path+' · bytes ['+f.start+', '+f.end+')',
+    'Wire JSON is formatted for reading. Locations identify the input declaration and the binary start offset in decimal. End offsets are exclusive.');
+  $('provenance').replaceChildren(...info.map(t=>el('p',t)));
+  render();window.scrollTo(0,0);
+}
+function moduleAt(idx,start){
+  mod=modules[idx];$('module').value=String(idx);
+  choose(start||favorites.find(n=>mod.functions.some(f=>f.name===n))||mod.functions[0].name);
+}
+function columns(title,left,right){
+  $('rows').append(el('h2',title));
+  const group=el('div',undefined,'group'),head=el('div',undefined,'row head');
+  head.append(el('div',left),el('div',right));group.append(head);$('rows').append(group);return group;
+}
+function row(group,item,run){
+  const line=el('div',undefined,'row'),a=el('div',undefined,'code'),b=el('div',undefined,'explain');
+  const where=run?'Row '+item.number:item.line?'Line '+item.line:'Byte '+item.start;
+  const loc=el('span',where,'where');
+  const code=el('code',item.source);
+  if(item.path){
+    const d=el('details'),s=el('summary',where,'where');
+    d.append(s, el('p',item.path+(item.end?' · ['+item.start+', '+item.end+')':'')));
+    a.append(d);
+  }else a.append(loc);
+  if(item.source.length>230){
+    const detail=el('details');detail.append(el('summary',item.source.slice(0,75)+'…'),code);a.append(detail);
+  }else a.append(code);
+  b.append(el('span',item.english));
+  if(item.target&&item.target!==current.name)b.append(button('Read '+item.target+' →',()=>choose(item.target),'link'));
+  line.append(a,b);group.append(line);return line;
+}
+function render(){
+  for(const k of ['read','run','source'])$(k).setAttribute('aria-pressed',String(mode===k));
+  const bar=$('toolbar'),rows=$('rows');bar.replaceChildren();rows.replaceChildren();
+  bar.className=mode==='run'?'stuck':'';
+  rows.classList.toggle('hide-code',plain&&mode!=='source');
+  if(mode==='source'){
+    bar.append(el('span',current.key?'Wire declaration · formatted JSON':'Compact declaration · original source'));
+    rows.append(el('pre',current.source));return;
+  }
+  const toggle=button(plain?'Show BAIFAI':'English only',()=>{plain=!plain;render()});
+  if(mode==='run'){
+    const run=current.run,lines=[],prev=button('← Back',()=>go(step-1)),next=button('Next →',()=>go(step+1));
+    const number=el('input');number.type='number';number.min=run.rows[0].number;number.max=run.rows.at(-1).number;
+    number.setAttribute('aria-label','Jump to row');number.onchange=()=>go(Number(number.value)-Number(number.min));
+    bar.append(prev,el('span','Row'),number,next,el('span',undefined,'spacer'),toggle);
+    const group=columns(run.caption,'Recorded event','What happened');
+    for(const item of run.rows)lines.push(row(group,item,true));
+    function go(n,scroll=true){
+      lines[step].classList.remove('selected');
+      if(Number.isInteger(n))step=Math.max(0,Math.min(n,lines.length-1));
+      number.value=run.rows[step].number;prev.disabled=step===0;next.disabled=step===lines.length-1;
+      lines[step].classList.add('selected');
+      if(scroll)lines[step].scrollIntoView({block:'center'});
+    }
+    go(step,false);return;
+  }
+  const sections=[...new Set(current.steps.map(s=>s.section))];
+  const select=el('select');select.setAttribute('aria-label','Jump to a block');
+  opt(select,'Jump to a block','');
+  const groups=[];
+  for(const [i,sec] of sections.entries())opt(select,sec,i);
+  select.onchange=()=>{if(select.value!=='')groups[Number(select.value)].scrollIntoView({block:'start'});select.value=''};
+  if(sections.length>1)bar.append(select);
+  bar.append(el('span',current.steps.length+(current.steps.length===1?' annotated row':' annotated rows')),el('span',undefined,'spacer'),toggle);
+  let last,group;
+  for(const item of current.steps){
+    if(item.section!==last){last=item.section;group=columns(last,'BAIFAI','In plain English');groups.push(group.previousElementSibling)}
+    row(group,item,false);
+  }
+}
+async function start(){
+  let data=JSON.parse($('payload').textContent);
+  if(data.gzip){
+    const bytes=Uint8Array.from(atob(data.gzip),ch=>ch.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    data=await new Response(stream).json();
+  }
+  modules=data.modules;initial=data.initial;
+  modules.forEach((m,i)=>opt($('module'),m.title,i));
+  $('module').onchange=()=>moduleAt(Number($('module').value));$('search').oninput=list;
+  for(const k of ['read','run','source'])$(k).onclick=()=>{mode=k;render()};
+  $('key').onclick=()=>$('help').showModal();$('print').onclick=()=>window.print();
+  moduleAt(0,initial);
+}
+start().catch(error=>{$('crumb').textContent='Unable to open the guide. Use a current browser or the Markdown version.';console.error(error)});
+</script>
+</body>
+</html>

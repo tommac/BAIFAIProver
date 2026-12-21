@@ -1,0 +1,12 @@
+{
+  "claim": "execution only; no general compiler or safety proof",
+  "config_sha256": "c78ae4cc4ee4f17191c35168826973f22f6a14af6097fce294ac78f382c90c4a",
+  "contract_steps": 0,
+  "output_bytes": 2,
+  "output_sha256": "6ab5d0d823d6c395820281f3293fd1b68db260f3a861997cb2d3a42a2c9bc16a",
+  "rows": 51,
+  "status": "returned",
+  "steps": 37,
+  "value": "X2@48",
+  "volumes": 1
+}

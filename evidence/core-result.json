@@ -1,0 +1,12 @@
+{
+  "claim": "execution only; no general compiler or safety proof",
+  "config_sha256": "1f134586de65a26c8d038d0fffc465cd09a4e596ad818093d363a0e512142f52",
+  "contract_steps": 2468,
+  "output_bytes": 1230,
+  "output_sha256": "5f072da687e9f75415547369445f561c67b22eea5cfc859d4db5abf3c3483f44",
+  "rows": 783279,
+  "status": "returned",
+  "steps": 689050,
+  "value": "tag1@783276",
+  "volumes": 2
+}

@@ -1,0 +1,60 @@
+Seed matches the 299-byte compiler entry and all four pass targets.
+Current matches the 299-byte compiler entry and all four pass targets.
+bin.uleb128(300) = ac 02, 37 steps, 51 rows checked
+safe_div matches the 192-byte node in the pinned showcase.
+leanprover/lean4:v4.37.1
+BAIFAIProver.ULEB.table_eq  |  no axioms
+BAIFAIProver.ULEB.u8_slice  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.u8_correct  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.byte_range  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.roundtrip32  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.shortest  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.loop_correct  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.guest_correct  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.guest_roundtrip  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.guest_minimal  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.example300  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Trace.sound  |  propext
+BAIFAIProver.Trace.join  |  propext
+BAIFAIProver.Trace.complete_agree  |  propext
+BAIFAIProver.ULEB.checked_output  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.rows300_ok  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.ULEB.rows300_bad  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SSA.dense  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SSA.injective  |  no axioms
+BAIFAIProver.SSA.onto  |  no axioms
+BAIFAIProver.SSA.transfer_same  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SSA.write_same  |  propext, Quot.sound
+BAIFAIProver.SSA.step_same  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SSA.run_same  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SSA.dense_preserves  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Bridge.printed  |  propext, Classical.choice
+BAIFAIProver.Bridge.exact_text  |  propext, Classical.choice
+BAIFAIProver.Bridge.exact_utf8  |  propext, Classical.choice
+BAIFAIProver.Bridge.byte_count  |  no axioms
+BAIFAIProver.Pilot.exact_u8  |  no axioms
+BAIFAIProver.Pilot.exact_uleb  |  no axioms
+BAIFAIProver.Pilot.counts  |  propext, Classical.choice
+BAIFAIProver.Pilot.exact_rows  |  propext, Classical.choice
+BAIFAIProver.Pilot.short_fuel  |  propext, Classical.choice
+BAIFAIProver.Pilot.output300  |  propext, Classical.choice
+BAIFAIProver.Pilot.model_agrees  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Pilot.decoded300  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Pilot.addresses  |  no axioms
+BAIFAIProver.Pipeline.order  |  propext, Classical.choice
+BAIFAIProver.Pipeline.success_iff  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Pipeline.preserves  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.Pipeline.exact_seed  |  no axioms
+BAIFAIProver.Pipeline.exact_current  |  no axioms
+BAIFAIProver.SafeDiv.div_fits  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SafeDiv.div_ok  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SafeDiv.minus_one  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SafeDiv.exceptional  |  no axioms
+BAIFAIProver.SafeDiv.visits_bound  |  no axioms
+BAIFAIProver.SafeDiv.exact_result  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SafeDiv.correct  |  propext, Classical.choice, Quot.sound
+BAIFAIProver.SafeDiv.correct_i64  |  propext, Classical.choice, Quot.sound
+51 audited declarations. See formal/README.md for the model boundaries.
+leanchecker Lean default kernel accepts the solution
+lean4lean checked 3093 declarations
+Exported 51 named declarations to output/proofs.ndjson

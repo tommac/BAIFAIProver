@@ -1,0 +1,13 @@
+/target/
+/output/
+/tmp/
+/build-record/
+/bootstrap-record/
+/print-record/
+.env
+.env.*
+__pycache__/
+.venv/
+*.pyc
+/formal/.lake/
+.DS_Store

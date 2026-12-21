@@ -1,0 +1,19 @@
+module reading
+
+fn absolute (i) -> i
+  ? (> $0 -9223372036854775808)
+  ! (>= $ret 0)
+  = (if (< $0 0) (- 0 $0) $0)
+
+fn safe_div (i i i) -> i = (sdiv_or $0 $1 $2)
+
+fn bigger (i i) -> i = (if (> $0 $1) $0 $1)
+
+fn largest_absolute (i i) -> i
+  ? (& (> $0 -9223372036854775808) (> $1 -9223372036854775808))
+  = (@bigger (@absolute $0) (@absolute $1))
+
+test arithmetic =
+  (do
+    (assert (== (@safe_div 9 0 42) 42))
+    (assert (== (@largest_absolute -7 4) 7)))

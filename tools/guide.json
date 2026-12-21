@@ -1,0 +1,1680 @@
+{
+  "01282526ab876c90bddc82dd6ba1bccfc4b549aa66bb6d675267b47c596b478f": {
+    "inputs": [
+      "optional code section"
+    ],
+    "name": "ir.canonicalize_opt_region",
+    "summary": "Renumbers the registers of a code section if one is present. Leaves an absent section absent."
+  },
+  "02ecc907bc7a8307db171b58cef12836620cb57f5b5cf94a2e2565996f901d8b": {
+    "inputs": [
+      "input value or reference"
+    ],
+    "name": "bf.operand_bytes",
+    "summary": "Writes a tag and any data needed to recover one instruction input, such as an integer or a register number."
+  },
+  "034f5174a889bf421612526a904a9ab1fea8f5cb7a55b7d4a021270d596ccef3": {
+    "inputs": [
+      "input reference",
+      "required type",
+      "declaration",
+      "block parameter types",
+      "required earlier blocks",
+      "register definitions",
+      "current block",
+      "instruction position",
+      "result available"
+    ],
+    "name": "check.expect_operand",
+    "summary": "Finds the type of an input and reports a mismatch if the operation needs a different type."
+  },
+  "0556c641ef49d98cb0c1e7a260940f892f0fa69701664bc3fd9fcf9993ec1ca7": {
+    "inputs": [
+      "module"
+    ],
+    "name": "bf.encode_module",
+    "summary": "Builds a binary file from the module. Collects shared values, writes the type, function and name tables, then adds a header with the payload length and checksum."
+  },
+  "066bdb8280991414267a41e9af186c5b91ac75c26764347e43f944ab43160af2": {
+    "inputs": [],
+    "name": "test.meta_vm_execution",
+    "summary": "Runs sample tests in the interpreter. Checks step counts, printed output, refusal when output is disabled and the error from reaching an unfinished instruction."
+  },
+  "069bd19e8664e97070a9c0f8d6a9df2cde35a80ab1a1b13a606f549db037c1d2": {
+    "inputs": [
+      "input references",
+      "argument references",
+      "result reference",
+      "block arguments",
+      "register values",
+      "stored values"
+    ],
+    "name": "vm.read_ops",
+    "summary": "Reads all the inputs for an instruction in order, carrying forward any values added along the way."
+  },
+  "0b2161c86dfdbff5fedb9cb8d7b2172e89237318fdeaf4ef0cebe98bd21171eb": {
+    "inputs": [
+      "stored values",
+      "signed integer"
+    ],
+    "name": "vm.alloc_i64",
+    "summary": "Stores an integer and returns its number along with the updated list of values."
+  },
+  "0f8463534c47d5a099eec4232929d909b0adfce06a44c51b2fced58625dbc6e6": {
+    "inputs": [
+      "module bytes",
+      "byte offset",
+      "number to read"
+    ],
+    "name": "bf.decode_n_operands",
+    "summary": "Reads exactly the requested number of instruction inputs in order, stopping on a decoding error."
+  },
+  "1188dea8a4b7a323f53281667e5555cb82979d68ef90e8f33db37ae2aeaf6e94": {
+    "inputs": [
+      "blocks",
+      "required earlier blocks by block",
+      "start block",
+      "goal block"
+    ],
+    "name": "check.can_reach_dag",
+    "summary": "Looks for a path between two blocks while skipping edges that lead back to an unavoidable earlier block."
+  },
+  "128efc005b14aab087ff688af93c532d4ebf06cac37c313a44a981cffc3ed6c7": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_decl",
+    "summary": "Reads a function or test declaration, including types, effects, contract sections, body and optional test data. Reports unknown kinds or a missing function result type."
+  },
+  "12d1ac4c1c48ea3e1ce793f29e01cea465bc9b68e4c456e19ed4ed049f584c4b": {
+    "inputs": [
+      "interpreter state"
+    ],
+    "name": "vm.tick",
+    "summary": "Counts a step against the ordinary or contract allowance, depending on where execution is taking place. Reports when the relevant limit is exceeded."
+  },
+  "1464186fe1a66689a84fd2c15d2de296f0bd4ef3bb28e9c97d7a4038f513b2eb": {
+    "inputs": [
+      "module"
+    ],
+    "name": "hash.program_id",
+    "summary": "Computes a hexadecimal program identifier from the ordered declaration identifiers and the names that refer to them."
+  },
+  "148081cba581b5d83ef3b0a953c763155e407affcf1a2ff3a6f9bd1dc11676ec": {
+    "inputs": [
+      "character code"
+    ],
+    "name": "bin.hex_nibble",
+    "summary": "Turns one hexadecimal digit into a number from 0 to 15. Accepts either letter case and returns no value for other characters."
+  },
+  "14f4494c8f0473ad289ce2d542506672f172c1f8f2fbf66521456a337496c1e3": {
+    "inputs": [
+      "interpreter state",
+      "updated values"
+    ],
+    "name": "vm.set_arena",
+    "summary": "Replaces the collection of stored values while keeping the interpreter counters, permissions and output."
+  },
+  "15ccc267aad0411914f6b113989c01c551db642feec6d4cc8e70fe8cee3f3226": {
+    "inputs": [
+      "values so far",
+      "kind",
+      "numeric value",
+      "text",
+      "array members",
+      "object fields"
+    ],
+    "name": "json.push_node",
+    "summary": "Adds one parsed value to the JSON table and returns its new position along with the updated table."
+  },
+  "15d4f56145d483d36a5ab4e7f4a5158575a94e719aa9b17dbf603ef8e20a1104": {
+    "inputs": [
+      "types",
+      "declaration"
+    ],
+    "name": "hash.standalone_node_id",
+    "summary": "Computes the identifier for a declaration outside a mutually recursive group from its standard byte description."
+  },
+  "1b3e90a8f659c904cb347c40b4a6055994990ff8fa57bd4dd13be76205379ca1": {
+    "inputs": [
+      "input reference",
+      "argument references",
+      "result reference",
+      "block arguments",
+      "register values",
+      "stored values"
+    ],
+    "name": "vm.read_op",
+    "summary": "Finds the stored value for one instruction input. A literal integer is added to the value list so it can be referenced like the other inputs."
+  },
+  "1bfa04c905cdcf97967158e7d6b7d007665220e882155e02bafac5cc0988cce4": {
+    "inputs": [
+      "declaration",
+      "name lookup",
+      "group positions",
+      "known identifiers",
+      "use neutral positions"
+    ],
+    "name": "hash.resolve_node_regions",
+    "summary": "Resolves calls throughout the declaration, including its decreasing measure, entry and exit checks, and body."
+  },
+  "1d665d62fc7a453736cc0496007339bf5c030d63ef7ab16aff2c7e034eece4a5": {
+    "inputs": [
+      "source types",
+      "source type number",
+      "file types",
+      "type number mapping"
+    ],
+    "name": "bf.intern_type",
+    "summary": "Finds the file number for a type. If it is new, adds its component types first and records the mapping for later use."
+  },
+  "1dc9480574c722b70cb4be306239f18ca258d2b1a8de2dccfb4042237a430305": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.u32_be",
+    "summary": "Writes the lowest 32 bits as 4 bytes, with the high byte first."
+  },
+  "1e44078dfe87197673512f19385d0944b33bc98298a595d6391e314d95326778": {
+    "inputs": [
+      "dividend",
+      "divisor"
+    ],
+    "name": "vm.checked_mod",
+    "summary": "Computes the remainder of signed division. Reports a zero divisor and rejects the most negative integer paired with -1."
+  },
+  "1f4979b3aff0142225501b975abe3ce0be47ccbd3a9a8fb52e332448828e3930": {
+    "inputs": [
+      "bytes"
+    ],
+    "name": "bin.bytes_to_hex",
+    "summary": "Converts each byte to two hexadecimal digits in order, preserving leading zeros."
+  },
+  "21b60f912187d6f58fd1eb4acad1551d852ddda60fd635bec9c39a7a78c7b113": {
+    "inputs": [],
+    "name": "test.static_checker_diagnostics",
+    "summary": "Compiles deliberately invalid examples and checks for the expected errors in types, register availability, effects, recursion and loop structure."
+  },
+  "25e4de4db3b90976f91d795b5eaf53becf1164c29f6e261b28de0e0ea161bc88": {
+    "inputs": [
+      "optional code section",
+      "type numbers",
+      "text numbers",
+      "byte string numbers"
+    ],
+    "name": "bf.opt_region_bytes",
+    "summary": "Records whether code is present. If so, renumbers registers consistently and writes the blocks, loop checks, instructions and exits."
+  },
+  "25ec2a621a38d0d9f8115658bf009b57ecbcfc297e47b8398332374803fab9a9": {
+    "inputs": [
+      "byte strings",
+      "index"
+    ],
+    "name": "ir.bytes_u",
+    "summary": "Reads one byte string from the list. An index outside the list gives an empty byte string."
+  },
+  "2731996a9e31ed7b0716604c3fc7b5aaae07429b5df0d80d1f220e0b77dcdcdf": {
+    "inputs": [
+      "types",
+      "ordered group members"
+    ],
+    "name": "hash.scc_node_ids",
+    "summary": "Computes one shared identifier for a recursive group and derives a separate identifier for each member from its position."
+  },
+  "2894c9b24a2997201e46d187257177cc696f26bed78d68b65eedf3a60a0bcad3": {
+    "inputs": [
+      "instruction",
+      "module",
+      "declaration",
+      "block parameter types",
+      "required earlier blocks",
+      "register definitions",
+      "current block",
+      "instruction position",
+      "result available",
+      "types",
+      "type lookup",
+      "known hole numbers"
+    ],
+    "name": "check.check_inst",
+    "summary": "Checks the inputs and call target for one operation, works out its result type and records effects. Reports problems such as a wrong argument count or duplicate hole number."
+  },
+  "293e92c89cef4fefbbc1c427fd3e81bf665f92145dc3cf2d5630689a3461c2e4": {
+    "inputs": [
+      "optional numbers",
+      "index",
+      "new optional number"
+    ],
+    "name": "vm.set_opt_i64_u",
+    "summary": "Replaces one entry in the list of optional numbers. Returns the original list when the index is out of range."
+  },
+  "29955f7966a5e2f6e5b699ac738c16117753cae8f5f3ca80246b3b4bf9b0e776": {
+    "inputs": [
+      "hexadecimal text"
+    ],
+    "name": "bin.hex_to_bytes",
+    "summary": "Converts pairs of hexadecimal digits to bytes. Rejects invalid digits and an odd number of characters."
+  },
+  "2ab748c7098707df994447142f51abbe5bef8f3b00449870cdcc7f95fc1d8564": {
+    "inputs": [
+      "optional code section"
+    ],
+    "name": "ir.region_has_holes",
+    "summary": "Looks through the instructions for a placeholder where code is still missing."
+  },
+  "308f0a924c83aab30215d8a2aa9d711d70cb55cbea5f0a80258387f88dfa08a5": {
+    "inputs": [
+      "types",
+      "optional code section",
+      "tables so far"
+    ],
+    "name": "bf.collect_region_pools",
+    "summary": "Scans blocks for types, text, byte strings and trap messages that the binary file must store."
+  },
+  "30915b622904b26635f84068a75663ef960bc9004f045c64e5b08243d31d11e7": {
+    "inputs": [
+      "instruction inputs"
+    ],
+    "name": "bf.operands_bytes",
+    "summary": "Writes the number of inputs followed by their individual encodings."
+  },
+  "318afe4c6f8fc19ff93a1de84208a828a9dec660f0e6aa7bd91ec18c3204663d": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_u32_le",
+    "summary": "Combines two low-byte-first 16-bit parts to read an unsigned 32-bit number and advance the offset."
+  },
+  "31a7f8d897cfa63a9283d9b08a35cb3593b889f6586d5fe0d187309086f9cf32": {
+    "inputs": [
+      "first number",
+      "second number"
+    ],
+    "name": "vm.checked_mul",
+    "summary": "Multiplies two signed integers. Reports overflow if the result cannot fit in 64 signed bits."
+  },
+  "325efdcbb4a64e449b07d7f86e89920120fa4c649f0bc805f6a70e79425b7b95": {
+    "inputs": [
+      "stored values",
+      "pairs of references"
+    ],
+    "name": "vm.alloc_map",
+    "summary": "Stores a map represented by pairs of key and value references and returns its number along with the updated list of values."
+  },
+  "34c5b0afcc71e9100a572b02b772565c4fa87e26e7d767b34fc7f23143466640": {
+    "inputs": [
+      "module bytes"
+    ],
+    "name": "selfhost.check_bf",
+    "summary": "Decodes a binary module and runs its static checks. Returns a program identifier on success or a message explaining what failed."
+  },
+  "374beaf031373f68778db783e61cb42e7cf70ecbd95e88760ce44853e0c4f814": {
+    "inputs": [
+      "JSON values",
+      "entry number"
+    ],
+    "name": "wire.parse_operand",
+    "summary": "Reads one input as a literal or as a reference to a function argument, block argument, register or return value. Rejects unrecognized reference markers."
+  },
+  "3823d5ca427833cb7ccb014c12113203a4258d925a39b1f6a9b13275b2ad18df": {
+    "inputs": [
+      "optional numbers",
+      "index"
+    ],
+    "name": "vm.opt_i64_u",
+    "summary": "Reads one optional number from the list. An index outside the list gives no value."
+  },
+  "384be8d1b417dcfe8e5f33ed3989413a0a2fe2d1410bb1101c319e9fb46cdb15": {
+    "inputs": [],
+    "name": "type_pool.init",
+    "summary": "Creates the initial list of built-in types and a lookup table from each type to its number."
+  },
+  "3a20e79867e5ea007fc4072cf20123c2fe36712f963ef2a65c1917c03c114dc5": {
+    "inputs": [
+      "lookup table",
+      "number key"
+    ],
+    "name": "ir.map_i64_i64_get",
+    "summary": "Looks up a number key and returns its associated number, or -1 if the key is missing."
+  },
+  "3a2e895f84d9077abb5c7f64529eaaff80dc6dbcbc9c783419577dc703d0ca3a": {
+    "inputs": [
+      "input value or reference"
+    ],
+    "name": "hash.operand_bytes",
+    "summary": "Describes a single input for the identity calculation using its kind and any literal or reference number."
+  },
+  "3b0bc574e1f4f2f7a743dcdfe1ae36b62b27866abd09896b1e9a07d8416e4e3c": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_sleb64",
+    "summary": "Reads a signed integer in seven-bit groups. Reports an unfinished encoding or a value that overflows 64 bits."
+  },
+  "40b1968820fdf7b0abe49eb6b0e6c91fcbc1053384dcf92d96b7746e553a8b53": {
+    "inputs": [
+      "JSON source bytes"
+    ],
+    "name": "selfhost.compile_wire_to_bf",
+    "summary": "Compiles a program. Reads its declarations, links calls to their targets, checks the resulting module and writes its binary form. Returns the first reported error if a stage fails."
+  },
+  "414a698824d65c430d4cf26456ea3a564db3f0cc49c5d39be36c53fa9e912304": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_u16_le",
+    "summary": "Reads two bytes, low byte first, or reports that the file ends too soon."
+  },
+  "41f7b12320ab43c44972a2979ed52169d0e039aef76e067e221078ef65ba10a8": {
+    "inputs": [
+      "JSON bytes"
+    ],
+    "name": "json.parse",
+    "summary": "Reads one JSON value and returns its position in a table of parsed values. Rejects extra non-whitespace bytes after the document."
+  },
+  "4218a54cbafc8e5525010c61e48e3fae3cfb83eb087a2a5da992a007fd690481": {
+    "inputs": [
+      "JSON values",
+      "object fields"
+    ],
+    "name": "wire.parse_effects_opt",
+    "summary": "Turns the optional list of declared effects into flags. Rejects names outside the supported list."
+  },
+  "444ee83c9c34d084e20794df4f14570e6d8eb51f5fe39529e1e8dde2d3eb6962": {
+    "inputs": [
+      "instruction",
+      "type numbers",
+      "text numbers",
+      "byte string numbers"
+    ],
+    "name": "bf.inst_bytes",
+    "summary": "Writes the result register, operation code and data for one instruction. Shared constants and types are written as table numbers."
+  },
+  "46c84eabb064ad352ac03f5bb685afd00f4356fa198fc0d993421c65edb79c52": {
+    "inputs": [
+      "optional input"
+    ],
+    "name": "hash.opt_operand_bytes",
+    "summary": "Records whether an input is present and, when it is, includes its description in the identifier calculation."
+  },
+  "479f2063c115f7ade1425c04caaa5ba8c5d923898a3cb652c0a3daaafd33df56": {
+    "inputs": [
+      "JSON values",
+      "entry number"
+    ],
+    "name": "wire.parse_branch_target",
+    "summary": "Reads a branch destination from an array. The first entry is the block number and the remaining entries are values to send to that block."
+  },
+  "4866aef5b25b3d679f75123297653fd0a0648343502ba13436d1136d70749a65": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_u8",
+    "summary": "Reads one byte and advances by one position. Reports an unexpected end of input."
+  },
+  "490121cf9c89521841a94fc8f50c11fed517296459673909611d7dadd5ae4de3": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.u8",
+    "summary": "Keeps the lowest eight bits and takes that one byte from a table containing 0 through 255."
+  },
+  "4ae83db04bdc7f980e7b091a86ac90eb9d26379b5ecb95a1ff1eb481231d7d85": {
+    "inputs": [
+      "signed integer"
+    ],
+    "name": "bin.sleb64",
+    "summary": "Writes seven bits per byte until the remaining bits just repeat the sign. A set high bit means another byte follows."
+  },
+  "4b38932538fb766353dec2a90a3b50a28ec129c101e02c8778171c2d426fe46e": {
+    "inputs": [
+      "types",
+      "instruction"
+    ],
+    "name": "hash.inst_bytes",
+    "summary": "Writes an instruction for the identity calculation, including its own constants and type descriptions."
+  },
+  "4be45599a38a9ed46c9f2819d510d2ce96f03d7d31f39c06206ab11912a714c8": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_uleb128",
+    "summary": "Reads a nonnegative 32-bit number in seven-bit groups, low group first. Reports overflow or missing termination."
+  },
+  "4c3ce1fd388cfd83d2b2c88d54c010bdb08178b998bff626c33fce468f91bb35": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup"
+    ],
+    "name": "wire.parse_type",
+    "summary": "Reads a built-in type, a reference to a shared type or a type made from other types. Checks the number of parts and reports unknown names or references."
+  },
+  "4e929144e09ec877e1a9e6997e38029e2e23d4001c8214475f5c41055dc6a24f": {
+    "inputs": [
+      "interpreter state",
+      "change in depth"
+    ],
+    "name": "vm.add_contract_depth",
+    "summary": "Adjusts the count of active contract checks so their steps can be counted separately."
+  },
+  "4ede07e94e17aa995070470d7de6f529efe0b819f9b5664339e7404602b9dd96": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_block",
+    "summary": "Reads a block with its incoming values, loop information, instructions and exit. Reports a missing exit or incorrectly shaped lists."
+  },
+  "4f538cd069d3f5bf324a84d983dbdd90b2e08c7468fbedcf3fc4d30ca4aba307": {
+    "inputs": [
+      "stored values",
+      "bytes"
+    ],
+    "name": "vm.alloc_bytes",
+    "summary": "Stores a byte string and returns its number along with the updated list of values."
+  },
+  "4f7b15c58f78ede5c7fb1191ca0f9c74c5406e193b1e82e496fcddea941894e8": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bf.decode_branch_target",
+    "summary": "Reads the destination block number and the values to pass there. Returns the next unread position too."
+  },
+  "51fceb261a571eecbbdfccbe36e7c5052f1944f4e9a466689ceb37e73b2bc4a3": {
+    "inputs": [
+      "blocks"
+    ],
+    "name": "ir.canonicalize_region",
+    "summary": "Gives registers consecutive numbers in definition order and updates their uses. Keeps the original code if a definition repeats or a reference cannot be mapped."
+  },
+  "527563964b5d890c9b9f4c13ed34b07551c8a29dc0181c5fdb497851f7f80db5": {
+    "inputs": [
+      "parsed source document"
+    ],
+    "name": "hash.integrate_wire_doc",
+    "summary": "Links names to declarations, groups mutually recursive functions and assigns identifiers. Reports duplicate names and references to missing declarations."
+  },
+  "5641dfdce3fe8c9e5fd75f0a965e680def7b474847fe0b31fc7caa2cbdadeba6": {
+    "inputs": [],
+    "name": "vm.arena_init",
+    "summary": "Starts the interpreter with three values in fixed positions. Position 0 holds unit, 1 holds false and 2 holds true."
+  },
+  "57c9362e15f1bed0bacda495cf6fe1b8cbb31688f5ab3fa08935796d6a6fa994": {
+    "inputs": [
+      "types",
+      "declarations",
+      "name lookup",
+      "known identifiers",
+      "ordering keys"
+    ],
+    "name": "hash.refine_scc",
+    "summary": "Compares functions in a recursive group, then repeats the comparison using the previous ordering of their call targets. This helps distinguish functions with similar code."
+  },
+  "5b5a1783d9f780e2f002054157f2c3f91738e7b26640c92478ff2363c9e62b1b": {
+    "inputs": [
+      "JSON values",
+      "object fields"
+    ],
+    "name": "wire.parse_mocks_opt",
+    "summary": "Reads optional test substitutes for the clock, random numbers, files and network replies. Reports an incorrectly shaped test-data object."
+  },
+  "5c06abe28e3bb1f6230899c47653b552c904d7af0ad8b2f137694fff8d273026": {
+    "inputs": [
+      "types",
+      "type number"
+    ],
+    "name": "hash.ty_bytes",
+    "summary": "Expands a type into its kind and the descriptions of any types it contains so the identifier does not depend on a table number."
+  },
+  "5c201e7d9325cc7c4e620bd310a426d79f510b949cdaf771227a866d108b8af0": {
+    "inputs": [
+      "number of declarations",
+      "calls by declaration"
+    ],
+    "name": "hash.tarjan_sccs",
+    "summary": "Groups declarations that can reach one another through calls, letting the compiler handle a cycle as a unit."
+  },
+  "5d321f93599a29a571accf03a4dc7361add0f4ccc03890f1c14e73b8534f9871": {
+    "inputs": [
+      "JSON values",
+      "entry number"
+    ],
+    "name": "wire.parse_u32_json",
+    "summary": "Requires a JSON integer between 0 and 4,294,967,295 inclusive. Reports an error for other inputs."
+  },
+  "5d51102daefce08b7a2dd76314065f543a373d9cc78a5a41b50dcadf749f00c8": {
+    "inputs": [
+      "numbers",
+      "index"
+    ],
+    "name": "sha256.word_u",
+    "summary": "Reads one number from the list. An index outside the list gives zero."
+  },
+  "5d55d93de086b8bd30c854fa434ffa84ea091694acbf64f729ecdc5ef85f2e08": {
+    "inputs": [
+      "input reference",
+      "declaration",
+      "block parameter types",
+      "required earlier blocks",
+      "register definitions",
+      "current block",
+      "instruction position",
+      "result available"
+    ],
+    "name": "check.resolve_operand",
+    "summary": "Finds the type of a literal, parameter, return value or register. Rejects names that are out of range or unavailable at this point."
+  },
+  "5e0ef908bae17b29d5f72ad5349f0860aaccf8b38555d9157bb8ff43ddc2e994": {
+    "inputs": [
+      "module bytes",
+      "byte offset",
+      "type references",
+      "text table",
+      "byte table",
+      "operand counts"
+    ],
+    "name": "bf.decode_opt_region",
+    "summary": "Reads a section of code if present, including block parameters, instructions and exits. Reports invalid presence markers, block flags or exit codes."
+  },
+  "5e6683855f9286ec1e639f1136101366b42b117a0a2a1d06d78a03ed409521e4": {
+    "inputs": [
+      "parsed source document"
+    ],
+    "name": "hash.integrate_wire_doc",
+    "summary": "Links names to declarations, groups mutually recursive functions and assigns identifiers. Reports duplicate names and references to missing declarations."
+  },
+  "5eba4eb67f32be78ff4ac6df77a939a20409e4636cb6eed054ce9bfa6de84f05": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name"
+    ],
+    "name": "wire.parse_i64_seq_opt",
+    "summary": "Reads an optional sequence of substitute integer readings for a test. Reports a non-array field or a non-integer entry."
+  },
+  "5ec5c58921b7ff0b47be1d9beed8e7df8cd7b812079b12eeb9e141b51ca01176": {
+    "inputs": [
+      "JSON values",
+      "object fields"
+    ],
+    "name": "wire.parse_effects_opt",
+    "summary": "Turns the optional list of declared effects into flags. Rejects names outside the supported list."
+  },
+  "5f7fb34d935431b2a6599ad17da1fe8706a4f3d10229e832917bbda10fe6f8a0": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name"
+    ],
+    "name": "wire.parse_blob_map_opt",
+    "summary": "Reads an optional table of test replies. Converts ordinary strings to bytes and decodes strings marked as hexadecimal. Reports invalid entries."
+  },
+  "5fb9e9079dd04a32b1af1595d2ba011233ae43c1ca3ceeffc1fb0c84113d821e": {
+    "inputs": [
+      "padded message",
+      "block offset"
+    ],
+    "name": "sha256.schedule",
+    "summary": "Reads a 64-byte block and expands its sixteen numbers into the 64 words used by the SHA-256 rounds."
+  },
+  "617a4932b3d14d5d20e39863b2339521358f24dc979db73981eb828e9737e4fc": {
+    "inputs": [
+      "block exit"
+    ],
+    "name": "hash.term_bytes",
+    "summary": "Describes how a block ends for the identity calculation, including destinations, passed values or a trap message as appropriate."
+  },
+  "6297710c81ca8cb18a23a66cd6b10d6721777f2e38e7ae0fb26acc6ad80bc80d": {
+    "inputs": [
+      "block exit",
+      "register mapping"
+    ],
+    "name": "ir.remap_term",
+    "summary": "Updates register references in the exit and in the values passed to its destinations. Reports whether the mapping was complete."
+  },
+  "63a0272f1b0d63631187853d11f92e1f4c377302f539dc51c031510ec9f9ddef": {
+    "inputs": [
+      "test substitutes"
+    ],
+    "name": "hash.mocks_bytes",
+    "summary": "Includes the supplied clock, random, file and network test data in the bytes that determine a declaration identifier."
+  },
+  "652d97f9df4c3dd9090df97390fa09b5ca02222c799fbeabcacc3864b311ebaf": {
+    "inputs": [
+      "types",
+      "optional code section"
+    ],
+    "name": "hash.opt_region_bytes",
+    "summary": "Records the presence of a section and describes its blocks and instructions using consistent register numbers for the identity calculation."
+  },
+  "666f44258326efbeae5998a63ef95370c5cb884f1e41618b1fc5b0e0b96aae4a": {
+    "inputs": [
+      "module bytes",
+      "byte offset",
+      "type references",
+      "text table",
+      "byte table",
+      "operand counts"
+    ],
+    "name": "bf.decode_inst",
+    "summary": "Reads one instruction, including its destination and inputs. Reports unknown operations, invalid call-target markers or missing constants."
+  },
+  "67f92989bad0b45d94a543d4a8e3c2fb2673df6c0c8523f716cfdabb3d9aaffb": {
+    "inputs": [
+      "bytes",
+      "start offset",
+      "end offset"
+    ],
+    "name": "bin.slice_u",
+    "summary": "Takes the bytes from the start up to, but excluding, the end. An invalid range gives empty bytes."
+  },
+  "69adbcc27895408067ac4ec4b68737a7a5b16cbf496fd078b9c31b88ee16a67d": {
+    "inputs": [
+      "module bytes",
+      "allow output",
+      "step limit per test"
+    ],
+    "name": "selfhost.run_bf_tests",
+    "summary": "Decodes and checks a binary module before running its tests in the interpreter. Returns the test reports or an error from loading or checking the module."
+  },
+  "6a1ae702cb003291fc362d9cad0b66e01723a825092c287882b01f277beff0a6": {
+    "inputs": [
+      "JSON source bytes"
+    ],
+    "name": "selfhost.compile_wire_to_bf",
+    "summary": "Compiles a program. Reads its declarations, links calls to their targets, checks the resulting module and writes its binary form. Returns the first reported error if a stage fails."
+  },
+  "7440400ed6db3a8f773b8b3ee7eb4c3b1e7595f932e13ec27447188e65afde48": {
+    "inputs": [],
+    "name": "bf.opcode_arity_map",
+    "summary": "Builds a lookup table for operations whose number of inputs is known in advance."
+  },
+  "7673f038d8be4c8363892fa02751044e1348be634d533345510d330533c72233": {
+    "inputs": [
+      "remaining work allowance",
+      "module",
+      "declaration",
+      "blocks",
+      "argument references",
+      "result reference",
+      "recursion measure",
+      "interpreter state"
+    ],
+    "name": "vm.eval_region",
+    "summary": "Runs a section one instruction at a time and follows its branches. Tracks work, values and output, and reports failed loop checks, missing permissions, unfinished instructions or traps."
+  },
+  "771323422b7015cb9ff8300c570f78cc03720ddedc19cb61d63275fee6a40183": {
+    "inputs": [
+      "JSON source bytes"
+    ],
+    "name": "wire.parse_document",
+    "summary": "Reads the top-level program object. Requires version 2 and a declaration list, then reads the functions, tests and aliases."
+  },
+  "778ad16d34221e4506d54632892c42b83a58a705bdf901ede1b1e9112b1ccb64": {
+    "inputs": [
+      "optional code section",
+      "own name",
+      "name lookup",
+      "group positions",
+      "known identifiers",
+      "use neutral positions"
+    ],
+    "name": "hash.resolve_opt_region",
+    "summary": "Replaces call names with references to the same function, another group member or a known identifier. Reports unknown names and normalizes register numbers."
+  },
+  "779b1d0b5118cde3c593dacdae5adc57f3b2017730b746d449bba1949fa5aeee": {
+    "inputs": [
+      "module bytes"
+    ],
+    "name": "bf.decode_module",
+    "summary": "Opens a binary module. Checks the header, payload length and checksum, decodes the tables and functions, and checks their identifiers. Reports malformed data or extra bytes."
+  },
+  "77bddf7926911c3e9ed5b8fc67db29b68605c037e6adf663897b26ce73fafeda": {
+    "inputs": [
+      "stored values",
+      "left reference",
+      "right reference"
+    ],
+    "name": "vm.val_cmp",
+    "summary": "Compares two values by kind and contents, looking inside collections as needed. The result indicates which comes first or whether they compare equal."
+  },
+  "795657dce5ae0b702b3826f00bb52019da8a3cbea57947767ce87c930118beb5": {
+    "inputs": [],
+    "name": "test.compile_and_roundtrip",
+    "summary": "Tests compilation of the core, output and incomplete examples against saved binaries. Also exercises re-encoding and rejection of a damaged module."
+  },
+  "7ac86feb0aaeb3decbc762d482fd3d8de618676151924a490aabbb68115eed27": {
+    "inputs": [
+      "JSON bytes",
+      "byte offset"
+    ],
+    "name": "json.parse_int",
+    "summary": "Reads an optional minus sign and decimal digits, stopping at the next non-digit. The arithmetic wraps at 64 bits."
+  },
+  "7c482842fc4c8ad753fe40148da50b5fb8bb994c510c5984310319638fcdeeb2": {
+    "inputs": [
+      "number"
+    ],
+    "name": "vm.checked_neg",
+    "summary": "Reverses the sign of a signed integer. Reports overflow if the result cannot fit in 64 signed bits."
+  },
+  "7d48f03717a55591f0f30a6c659b480c82a3e133b2b5716fc6549d194094c7b3": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_opt_region",
+    "summary": "Reads an optional section of code. If present, the section needs a nonempty list of blocks."
+  },
+  "7d72643b14ea9371e56ce87a12e130131abbacb153da1344fb49e0d37690e2bd": {
+    "inputs": [
+      "target text"
+    ],
+    "name": "wire.parse_call_target_str",
+    "summary": "Recognizes a call to the current function, a named function or a hexadecimal identifier. Rejects an empty name after @ or a malformed identifier after #."
+  },
+  "7ded226881ee8374e08ab2affecb7d57ee78991383f348ff08e79df756abb668": {
+    "inputs": [
+      "stored values",
+      "index"
+    ],
+    "name": "vm.val_u",
+    "summary": "Reads one stored value from the list. An index outside the list gives the unit value."
+  },
+  "7e444bccb6751f3be3a1a554d59a1e82bd6346275a2d360ffe811c4e137f8783": {
+    "inputs": [],
+    "name": "test.sha256_and_sleb64",
+    "summary": "Compares SHA-256 results with known fingerprints and tests that signed integers survive variable-length encoding and decoding."
+  },
+  "7ed9df9d1871655501856ded15c4a1f6c425f4161851fd430339589285f023e3": {
+    "inputs": [
+      "optional input",
+      "register mapping"
+    ],
+    "name": "ir.remap_opt_op",
+    "summary": "Updates an optional register reference. A missing input needs no change and counts as a successful update."
+  },
+  "7f363119e4d8d7caa9852ab553435e5774855da1be15d1150311be5283f1d13b": {
+    "inputs": [
+      "remaining work allowance",
+      "module",
+      "function",
+      "argument references",
+      "previous recursion measure",
+      "interpreter state"
+    ],
+    "name": "vm.invoke_fn",
+    "summary": "Runs a function with its entry checks, recursion measure, body and exit checks. Reports broken contracts, a measure that fails to decrease or an exhausted resource limit."
+  },
+  "80ebfd52163fae5169d31379a505d2cdc6f83577a13a0f72dc2890f93d9e8e96": {
+    "inputs": [
+      "JSON source bytes"
+    ],
+    "name": "wire.parse_document",
+    "summary": "Reads the top-level program object. Requires version 2 and a declaration list, then reads shared types, functions, tests and aliases."
+  },
+  "80f43318244cea254836e942718f2f470acfe2d89f1fc9cd6263458f4cf5e3b3": {
+    "inputs": [
+      "signed integer"
+    ],
+    "name": "vm.i64_to_str",
+    "summary": "Formats a signed integer for display, including zero and the most negative 64-bit value."
+  },
+  "814c655799a89cc419c035bc98c8e22275c6280f4f4bb86107fff54c99006a3e": {
+    "inputs": [
+      "first number",
+      "second number"
+    ],
+    "name": "vm.checked_add",
+    "summary": "Adds two signed integers. Reports overflow if the result cannot fit in 64 signed bits."
+  },
+  "827aeacaa16a0f425cc7ea416dabff57adb0497f3a20479f21576d83eef788f9": {
+    "inputs": [
+      "types"
+    ],
+    "name": "check.build_type_index",
+    "summary": "Indexes each type by its kind and component types so later checks can find its number."
+  },
+  "82ee97e6aea86358509d90c1b2cf925f82d8c78eeed009a01821cd5208636c4a": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.uleb128",
+    "summary": "Keeps the lowest 32 bits and writes seven bits at a time, low group first. Each byte except the last has its high bit set. For 300 the bytes are AC 02."
+  },
+  "83668b6d78185615964da88eeb9da0808c949fa3dfe71e1fe18ecf97355a8787": {
+    "inputs": [
+      "bytes",
+      "index"
+    ],
+    "name": "bin.byte_u",
+    "summary": "Reads one byte as a number. Returns zero if the position is outside the data."
+  },
+  "83b983e72397dcba732f54d5959b299222556b260fa72f24198bb29b4e8e9f71": {
+    "inputs": [
+      "optional code section",
+      "names so far"
+    ],
+    "name": "hash.collect_region_aliases",
+    "summary": "Collects the names used by calls so the compiler can work out which declarations depend on each other."
+  },
+  "89e29644e0e02cb8357357bfaffc6dce7995e96557df9d299465e20820fb5f63": {
+    "inputs": [
+      "message bytes"
+    ],
+    "name": "sha256.pad",
+    "summary": "Adds the SHA-256 end marker, enough zero bytes to align the message and the original length in bits."
+  },
+  "89e7ad9d93b00ab462663b7d7a7fadec06c45aadef974ccbfa46c31df7e25348": {
+    "inputs": [
+      "stored values",
+      "value reference"
+    ],
+    "name": "vm.val_display",
+    "summary": "Turns a value into text for output. Shows bytes in hexadecimal and uses a short placeholder for compound values."
+  },
+  "8af68d68e8c6e4b9781745ba8dd6080f740e5b0378f010af9cbc9a49760c6839": {
+    "inputs": [
+      "JSON values",
+      "type entries",
+      "types",
+      "type lookup"
+    ],
+    "name": "wire.parse_type_list",
+    "summary": "Reads several type descriptions in order, sharing the updated type table between entries."
+  },
+  "8baced5e5292b44ec83c4548949ccd1ea71c2a98c0c84c9962f754bc2eaca6ff": {
+    "inputs": [
+      "32-bit word",
+      "rotation count"
+    ],
+    "name": "sha256.rotr32",
+    "summary": "Rotates bits to the right within a 32-bit word, bringing the bits that leave the low end back at the high end."
+  },
+  "8de0e68512658927cc846151c352e5361c0a462e9a3e1ee9e9b3e493b0e034a2": {
+    "inputs": [
+      "instruction inputs"
+    ],
+    "name": "hash.operands_bytes",
+    "summary": "Includes the count and ordered inputs in the bytes used to calculate an identifier."
+  },
+  "8f01400e1bca1cde1ae86147d3308ac002a06711566aa50e3ad1ad115446c7e0": {
+    "inputs": [
+      "lookup table",
+      "byte string key"
+    ],
+    "name": "ir.map_bytes_i64_get",
+    "summary": "Looks up a byte string key and returns its associated number, or -1 if the key is missing."
+  },
+  "8f29cc86e789ad54e7bdeb138b5751c5498ff9ff1f92bacedd21ebe7357d26eb": {
+    "inputs": [
+      "optional code section",
+      "function numbers",
+      "dependencies so far"
+    ],
+    "name": "check.collect_region_deps",
+    "summary": "Finds calls in a section of code and adds their targets to the information used to detect recursion."
+  },
+  "9113e70ac6cab5dfebb98a5b452fd6661b80fadbb6c00c03f74e029c67f35af6": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_i64_le",
+    "summary": "Reads two four-byte pieces, low part first, to recover a signed 64-bit number and the next offset."
+  },
+  "92dc2d5d4d5741ae03e63b32d3437f11c04320b8d89dd8325e4a6ddf4b313769": {
+    "inputs": [],
+    "name": "test.static_checker_diagnostics",
+    "summary": "Compiles deliberately invalid examples and checks for the expected errors in types, register availability, effects, recursion and loop structure."
+  },
+  "939fae975cb7ae6adf3859fc7ae5176cb74542280d2dd89014b2c1b234790d8e": {
+    "inputs": [
+      "declarations",
+      "index",
+      "new declaration"
+    ],
+    "name": "ir.set_node_u",
+    "summary": "Replaces one entry in the list of declarations. Returns the original list when the index is out of range."
+  },
+  "93f4c45668926f3701a9427915b917b0f8340fff309d5aded1d8ef59a0643c05": {
+    "inputs": [
+      "stored values",
+      "new value"
+    ],
+    "name": "vm.alloc_val",
+    "summary": "Stores a new value and returns its number along with the updated list of values."
+  },
+  "9ac7477e530682f28af09f3a2b47abe21759107301420ee3767d222412b49216": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name"
+    ],
+    "name": "wire.parse_opt_operand_field",
+    "summary": "Looks for a named optional input. Returns no value when it is absent and parses it as an instruction input when present."
+  },
+  "9b9c7fe8f08d7cdbb27fe74371bd39e807b59f5373aaa9c8e2df8475e8f3dfe2": {
+    "inputs": [
+      "declaration",
+      "name lookup",
+      "group positions",
+      "known identifiers",
+      "use neutral positions"
+    ],
+    "name": "hash.resolve_node_regions",
+    "summary": "Resolves calls throughout the declaration, including its decreasing measure, entry and exit checks, and body."
+  },
+  "9c05b9c61c10c16f84dbcb3cd8ab1150e7b23ef1ca70a5e382bf0e9133fec75d": {
+    "inputs": [
+      "dividend",
+      "divisor"
+    ],
+    "name": "vm.checked_div",
+    "summary": "Divides signed integers, rounding toward zero. Reports division by zero and the overflow from dividing the most negative integer by -1."
+  },
+  "9cbf773c1a0eb24ed0e93873b5b0d91d13cd67bf8df6c48b17b6d2bb172a1f1b": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_block",
+    "summary": "Reads a block with its incoming values, loop information, instructions and exit. Reports a missing exit or incorrectly shaped lists."
+  },
+  "9f5151218c223b9b7add34e838e1e96bc7114bc38c7d3a7d940b44f4a1c00cfc": {
+    "inputs": [
+      "branch destinations",
+      "index"
+    ],
+    "name": "ir.brt_u",
+    "summary": "Reads one branch destination from the list. An index outside the list gives block zero with no arguments."
+  },
+  "a0a3c208f4fc9e4a0795dc1e86c79df5a726964a01b30ac7976a0da0808d73bc": {
+    "inputs": [
+      "interpreter state",
+      "change in depth"
+    ],
+    "name": "vm.add_depth",
+    "summary": "Adjusts the current number of nested function calls, leaving the other interpreter settings unchanged."
+  },
+  "a3611b12a9aeedcbcee31e556f449c29c85630e6ff9e25c075f564483b3494e5": {
+    "inputs": [
+      "type references",
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bf.read_type_ref",
+    "summary": "Reads a file type number and looks it up. Reports an error if the number points outside the type table."
+  },
+  "a51067c3ddf82afb5daf827ec77663861837b960eca09de27c3df70ef4780a9c": {
+    "inputs": [
+      "rows of numbers",
+      "index"
+    ],
+    "name": "ir.i64list_u",
+    "summary": "Reads one row of integers from the list. An index outside the list gives an empty list."
+  },
+  "a528b3cf0a11ebf0ea1ce79174aa92987bf476aac18b5275e4a6a51ea4a28e74": {
+    "inputs": [
+      "module"
+    ],
+    "name": "check.check_module",
+    "summary": "Finds groups of functions that can call themselves, checks each declaration and returns the program identifier or a diagnostic."
+  },
+  "a62107a0caadb5e89e80fa3f8fade92a303262cd327b438963fab8c16b816e2c": {
+    "inputs": [
+      "module bytes"
+    ],
+    "name": "selfhost.roundtrip_bf",
+    "summary": "Decodes a binary module and writes it back out. A caller can compare those bytes with the original to see whether they changed."
+  },
+  "a66b792accef6dde7a8e2d2d071054534f96178fdcb8777d65e4204372b986b9": {
+    "inputs": [
+      "lookup table",
+      "text key"
+    ],
+    "name": "ir.map_str_i64_get",
+    "summary": "Looks up a text key and returns its associated number, or -1 if the key is missing."
+  },
+  "a7fc870be9acc4c33bca66cd2c91fd8b6f6d1fd4e3c5c7cd37136d722f63dd08": {
+    "inputs": [
+      "bytes"
+    ],
+    "name": "bin.len_u32_bytes",
+    "summary": "Puts a four-byte length before the data, with the lowest byte of the length first."
+  },
+  "a854c631e017cca3ccda284eaab4e77a4ad9e132f0eb2e85ae350a608e687368": {
+    "inputs": [],
+    "name": "test.compile_and_roundtrip",
+    "summary": "Tests compilation of the core, output and incomplete examples against saved binaries. Also exercises re-encoding and rejection of a damaged module."
+  },
+  "a9d246ba7a77758cd808a8db0a2205aef21cf8954a40239377928a0b913ee608": {
+    "inputs": [
+      "starting number",
+      "amount to subtract"
+    ],
+    "name": "vm.checked_sub",
+    "summary": "Subtracts the second signed integer from the first. Reports overflow if the result cannot fit in 64 signed bits."
+  },
+  "aa1fe33a0fd87ab903ef5ed1dca3331894748d65b81642338cb98ae78c8b71c3": {
+    "inputs": [
+      "stored values",
+      "map entries",
+      "key reference",
+      "value reference"
+    ],
+    "name": "vm.map_put_vid",
+    "summary": "Places a new pair in key order or replaces the value associated with an equal key."
+  },
+  "aa389b6d2f58486a7bd21c80aa695b1c7a8d8ac9b43bae1f008c9d8c663c7855": {
+    "inputs": [
+      "block exit"
+    ],
+    "name": "check.term_targets",
+    "summary": "Lists the destinations of a jump, branch or choice. Returns and traps have no destinations."
+  },
+  "aaa15210ed2d83e4ae062a5ceb659eb6dfa7dc1c87c8666eab8536ec7817f3c9": {
+    "inputs": [
+      "optional code section",
+      "own name",
+      "name lookup",
+      "group positions",
+      "known identifiers",
+      "use neutral positions"
+    ],
+    "name": "hash.resolve_opt_region",
+    "summary": "Replaces call names with references to the same function, another group member or a known identifier. Reports unknown names and normalizes register numbers."
+  },
+  "adba8cdeec194e9963d9990517f4be5a5bde283d0db6f9879c3cc1d6d323333f": {
+    "inputs": [
+      "declarations",
+      "index"
+    ],
+    "name": "ir.node_u",
+    "summary": "Reads one declaration from the list. An index outside the list gives a placeholder declaration."
+  },
+  "ae34509ee1a869c7a5d4064bc67006c9e1aadb59be6db933b6b231e225c1eaed": {
+    "inputs": [
+      "rows of flags",
+      "row number"
+    ],
+    "name": "check.boollist_u",
+    "summary": "Looks up a row of true or false values. A missing row gives an empty list."
+  },
+  "b04737bd5fc15888d9425ed2cff39351fabf172e7f18ca13740b547f194a8be7": {
+    "inputs": [
+      "module"
+    ],
+    "name": "hash.verify_module_hashes",
+    "summary": "Recomputes declaration identifiers. Reports mismatches, missing group members and inconsistent lists of mutually recursive functions."
+  },
+  "b2e914e0b1fa6374ceebcef597595f1803350be9f7ce4ef6ddab6974f0c05721": {
+    "inputs": [
+      "types",
+      "declaration"
+    ],
+    "name": "hash.canonical_node_bytes",
+    "summary": "Builds the bytes that describe a declaration for its identifier, including its signature, effects, checks, body and test substitutes."
+  },
+  "b3e68f6e3465746cba5731117a05d60044009dfb916b06dff1bb17dea9eb1f27": {
+    "inputs": [
+      "left bytes",
+      "right bytes"
+    ],
+    "name": "bin.bytes_lt",
+    "summary": "Compares byte strings at the first difference. If one is a prefix of the other, the shorter one comes first."
+  },
+  "b3fe69e90b6cbffab7e4e90543ad3a4266e2b92d85f66c52837786e025b71462": {
+    "inputs": [
+      "message bytes"
+    ],
+    "name": "sha256.digest",
+    "summary": "Computes a 32-byte SHA-256 fingerprint. It pads the message and processes each block in 64 rounds."
+  },
+  "b584d53738da9fcc0a90d5969276db7f201d772f912bade7cc5961cdfaaca8ca": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bf.decode_operand",
+    "summary": "Reads the small tag that distinguishes a literal from a reference to a value. Reads any attached number and rejects unknown tags."
+  },
+  "b598d4b7f45af411202bc7e7b60432ab5d804c926d59bb11f033bb478a13f2b5": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bf.decode_operands",
+    "summary": "Reads a count and then that many input values or references."
+  },
+  "b94b7aca9949761d3d52ddf4398c33877d24e55feb7a11577f051a9c84a115b4": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_u32_be_u",
+    "summary": "Combines four bytes into an unsigned number, high byte first. A missing byte contributes zero."
+  },
+  "b970d876cca1d1262bce2450a72b5a0289eb64f32032d6468c65366a15acfab5": {
+    "inputs": [
+      "JSON values",
+      "array entries",
+      "start index"
+    ],
+    "name": "wire.parse_operands_from",
+    "summary": "Reads the remaining entries in an array as instruction inputs, starting at the supplied position."
+  },
+  "b9c12c6fc9a7068b8d0fc2e1cb6c52da43d53689739edc36f7bf888a2cbe180c": {
+    "inputs": [
+      "stored values",
+      "text"
+    ],
+    "name": "vm.alloc_str",
+    "summary": "Stores a text string and returns its number along with the updated list of values."
+  },
+  "b9e0ea9b3d64aeb0fda97ad7e272115f9aec9055a0e0e7c9287c722f1e9436de": {
+    "inputs": [
+      "type table",
+      "index"
+    ],
+    "name": "ir.type_entry_u",
+    "summary": "Reads one type description from the list. An index outside the list gives the unit type."
+  },
+  "bb10e693478fc589e1c0e18d684c89e01489938977eab1ed802d887090e52358": {
+    "inputs": [
+      "signed integer"
+    ],
+    "name": "bin.i64_to_str",
+    "summary": "Spells a signed integer in decimal, handling zero and the most negative 64-bit number separately."
+  },
+  "bd1d174668bcdcd4d68d39577056dfcff7bcc370032ba61d4a9a6e692d357c34": {
+    "inputs": [
+      "flags",
+      "index",
+      "new flag"
+    ],
+    "name": "ir.set_bool_u",
+    "summary": "Replaces one entry in the list of flags. Returns the original list when the index is out of range."
+  },
+  "be0869fa88aa4d31e5fb58d43f8024236991178884b51f920a3d72721fc53d17": {
+    "inputs": [
+      "JSON bytes",
+      "byte offset"
+    ],
+    "name": "json.skip_ws",
+    "summary": "Advances past spaces, tabs and line breaks to the next token or the end of the input."
+  },
+  "bf164c482c557837390511a1127d1c5fceec0e3fc8c21533126f1aefd8966f97": {
+    "inputs": [
+      "decimal digits",
+      "start offset"
+    ],
+    "name": "bin.parse_u32_bytes",
+    "summary": "Reads a decimal index from the starting position to the end. Rejects missing digits, other characters and values above 4,294,967,295."
+  },
+  "bf178bad15387bc3d6caa12502555656b56d83d4df047df2120121af9acbe369": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.u64_be",
+    "summary": "Writes the lowest 64 bits as 8 bytes, with the high byte first."
+  },
+  "c25f74a5db1769f4e0058cc9996723d3a7db83f81883368f983c00cc10f583f1": {
+    "inputs": [
+      "JSON values",
+      "object fields"
+    ],
+    "name": "wire.init_type_pool",
+    "summary": "Starts with the built-in types and reads any shared type definitions. Records which type each source index means and rejects a type table that is not an array."
+  },
+  "c4e47e1d183f4ea08af80b699bd23f1e8b1a377ddb43d3248d0250f6b8de0665": {
+    "inputs": [
+      "input reference",
+      "register mapping"
+    ],
+    "name": "ir.remap_op",
+    "summary": "Updates a register reference and reports whether its new number was found. Other kinds of input pass through unchanged."
+  },
+  "c4e90f6fe963bbf85d54e6672eaa93dc1f606eb7e772cb107bcf7d8e67820752": {
+    "inputs": [
+      "strings",
+      "index"
+    ],
+    "name": "ir.str_u",
+    "summary": "Reads one text entry from the list. An index outside the list gives empty text."
+  },
+  "c523d50e453b60207ee4a1d7f3d8fd6bde28cae7b319087d6f9c3f1a774245bb": {
+    "inputs": [
+      "text"
+    ],
+    "name": "bin.raw_str",
+    "summary": "Converts text to UTF-8 and prefixes the number of bytes it occupies."
+  },
+  "c5398f4c1370eab66a18f1c60682f36f2dd7366b013736b75ee7fa439f48cc24": {
+    "inputs": [
+      "pairs",
+      "index"
+    ],
+    "name": "ir.op_u",
+    "summary": "Reads a pair of numbers, used here for an input kind and its value or for a map entry. An invalid position gives two zeros."
+  },
+  "c636ae3a8556706133cbe3103d3f234a056c34a609b559f1c89ea0bea865c9fd": {
+    "inputs": [
+      "input references",
+      "register mapping"
+    ],
+    "name": "ir.remap_ops",
+    "summary": "Updates a list of register references and reports whether every required number was found."
+  },
+  "c6e2d47fabcd5d530926ba586b2fe7cce1250e120960dc9d531ed717f9b50e49": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.u16_le",
+    "summary": "Writes the lowest 16 bits as 2 bytes, with the low byte first."
+  },
+  "c8f1365bc074cdcc913afd5ad95f6ca9a2627a12f615497be00ad70ea7dd1ed3": {
+    "inputs": [
+      "module bytes",
+      "byte offset",
+      "length"
+    ],
+    "name": "bin.read_slice",
+    "summary": "Extracts the requested bytes and returns the position just after them. Reports a range that runs outside the data."
+  },
+  "c8f40a31dc644d21b91607d3fef1eb0577443188259d8c25dbaea2234ad8a133": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_opt_region",
+    "summary": "Reads an optional section of code. If present, the section needs a nonempty list of blocks."
+  },
+  "c8fd2a17812dcfd84740b8e5121fb5ad9a52be051cff7c028ac02312c5ff6cbc": {
+    "inputs": [
+      "module bytes",
+      "byte offset",
+      "text table",
+      "byte table"
+    ],
+    "name": "bf.decode_mocks",
+    "summary": "Reads substitute clock readings, random numbers, file contents and network replies used by tests. Reports invalid tags or table references."
+  },
+  "cac38a1a9505638dcf38f05ab825506fa02086ef3ec62d753184df280115b79b": {
+    "inputs": [
+      "aliases",
+      "declaration identifier"
+    ],
+    "name": "vm.primary_alias",
+    "summary": "Looks for the first name that refers to a declaration. Uses the hexadecimal identifier if there is no name."
+  },
+  "cbd615bd5cf5ca1bbf14cd1d2831e4c427b1aa01a59b5d1b2fc847765c64decf": {
+    "inputs": [
+      "byte strings",
+      "index",
+      "new byte string"
+    ],
+    "name": "ir.set_bytes_u",
+    "summary": "Replaces one entry in the list of byte strings. Returns the original list when the index is out of range."
+  },
+  "cd60c76497b61256011566e29c32b88505cf54de6e6e12221742b32f599c7adf": {
+    "inputs": [
+      "JSON values",
+      "index"
+    ],
+    "name": "json.node_u",
+    "summary": "Reads one JSON entry from the list. An index outside the list gives a placeholder for null."
+  },
+  "cdceb3bb9002ea9d6132dfab04ed45798a38ff9f53c44b6566528d418f4a5b72": {
+    "inputs": [
+      "stored values",
+      "case number",
+      "payload reference"
+    ],
+    "name": "vm.alloc_sum",
+    "summary": "Stores a selected case together with a reference to its contents and returns its number along with the updated list of values."
+  },
+  "ce6345b693edfdaf0fc24a6fdb1a45174521bef815b6ff112be3a4f62f8d4915": {
+    "inputs": [
+      "signed integer"
+    ],
+    "name": "bin.i64_le",
+    "summary": "Writes all eight bytes of the integer, least significant byte first."
+  },
+  "cfa7b2d73b92d3d351acd0a625c055f11acbc9365d311e27c4bd880c6dad4488": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_decl",
+    "summary": "Reads a function or test declaration, including types, effects, contract sections, body and optional test data. Reports unknown kinds or a missing function result type."
+  },
+  "cfcb8215a6dc7e7c912c867bec74b156870f2d5dc604bd9fcc1ea8eee97fde4e": {
+    "inputs": [
+      "stored values",
+      "map entries",
+      "key reference"
+    ],
+    "name": "vm.map_get_vid",
+    "summary": "Compares the actual keys and returns a reference to the first matching value, or no value if the key is absent."
+  },
+  "d2638ab182a1e940a4a85a67eb3122f6b603099cf45c66c69fe388238ca3ce81": {
+    "inputs": [
+      "rows of numbers",
+      "row number",
+      "replacement row"
+    ],
+    "name": "check.set_i64list_u",
+    "summary": "Replaces one row of integers, leaving the original rows unchanged if the position is invalid."
+  },
+  "d292fe23f0afd9d443ffb8c0b49822bd997e3780c81965777771c1a07400f461": {
+    "inputs": [
+      "JSON bytes",
+      "byte offset",
+      "values so far"
+    ],
+    "name": "json.parse_value",
+    "summary": "Reads one JSON value, including nested arrays and objects. Builds a table of values and reports incomplete input or missing punctuation."
+  },
+  "d2de5fec41cb58f4cda35e2fb005d8f4b72d78e762da38c67ff53886beb4692f": {
+    "inputs": [
+      "ordered comparison keys"
+    ],
+    "name": "hash.scc_colors",
+    "summary": "Gives adjacent members with the same structural description the same number so the next comparison can tell groups apart."
+  },
+  "d3af1c811200ae187cf81b53a736b11dca11ab0ee4e06f6d77f34bdc285662fd": {
+    "inputs": [
+      "module",
+      "declaration",
+      "is recursive",
+      "types",
+      "type lookup"
+    ],
+    "name": "check.check_node",
+    "summary": "Checks the body, contracts and declared effects of a function or test. Rejects missing bodies and recursion without a decreasing measure or permission to run forever."
+  },
+  "d3b63a703e3ceb3536a168cf964f1690c1dc7dbbb60f069dc9a4626790f5fca7": {
+    "inputs": [
+      "integers",
+      "index",
+      "new integer"
+    ],
+    "name": "ir.set_i64_u",
+    "summary": "Replaces one entry in the list of integers. Returns the original list when the index is out of range."
+  },
+  "d48b14ce39d033771dab20089ef811b5e80f8adb391635c1178f1eb41394ffa1": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup"
+    ],
+    "name": "wire.parse_type",
+    "summary": "Reads a built-in or compound type description. Checks how many parts each type needs and reports unrecognized types."
+  },
+  "d59ca2cb5f5c473c90ccfa22e3a612f69449ab5be7cf58d6a94b4f4271c1a759": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_raw_bytes",
+    "summary": "Reads a variable-length byte count and returns that many bytes with the next offset."
+  },
+  "d6ad012432a3cec21a209eb9bb795a519559301fed6768f028469d75616be32a": {
+    "inputs": [
+      "blocks",
+      "index"
+    ],
+    "name": "ir.block_u",
+    "summary": "Reads one block from the list. An index outside the list gives a placeholder block with no instructions."
+  },
+  "d7211409710ae095be6211dcdbb6be2534d99f2e1fe2fd8923d5bf19f0d930e1": {
+    "inputs": [
+      "types",
+      "type lookup",
+      "type kind",
+      "component type numbers"
+    ],
+    "name": "type_pool.intern",
+    "summary": "Reuses the number of an existing type or adds a new type and records its number. An empty tuple is treated as the unit type."
+  },
+  "dc11161c92d6e8e97ec152edd51cb0874f604f788e4af1aa0b51815450c4dcfe": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name"
+    ],
+    "name": "wire.parse_i64_seq_opt",
+    "summary": "Reads an optional sequence of substitute integer readings for a test. Reports a non-array field or a non-integer entry."
+  },
+  "dd6916dfb07c8e89fb8aebece9be3ddb1cd80e5622bb219a636472f059138ed5": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_inst",
+    "summary": "Reads the result number, operation name and arguments of one instruction. Rejects unknown operations and checks the shape of the arguments required for each kind."
+  },
+  "e14c072e59d74f2ed1a026a61e2ff924ec9bc468696eeeee64589467a9c97578": {
+    "inputs": [
+      "module",
+      "allow output",
+      "step limit per test"
+    ],
+    "name": "vm.run_tests",
+    "summary": "Finds test declarations and runs them in name order with fresh state and their supplied substitutes. Records success, step counts and output, or a failure message."
+  },
+  "e301d42ce9ba004e25897c886ddbc8dbf443c7aa273630cbfa735bc3f5fbe72c": {
+    "inputs": [
+      "JSON values",
+      "entry number",
+      "types",
+      "type lookup",
+      "operation lookup"
+    ],
+    "name": "wire.parse_inst",
+    "summary": "Reads the result number, operation name and arguments of one instruction. Rejects unknown operations and checks the shape of the arguments required for each kind."
+  },
+  "e490c66ddfe913df3245b564b5959db9f351ce6c52a1721c5f5388ce1ece965c": {
+    "inputs": [
+      "JSON values",
+      "type entries",
+      "types",
+      "type lookup"
+    ],
+    "name": "wire.parse_type_list",
+    "summary": "Reads several type descriptions in order, sharing the updated type table between entries."
+  },
+  "e58fbf7dfdf7c5cc3bfd7f944c42d2bf41ef29cf1222686f9099e6ec34ad4e99": {
+    "inputs": [
+      "character number"
+    ],
+    "name": "json.utf8_encode_bmp",
+    "summary": "Builds the one, two or three UTF-8 bytes used for a character represented by a four-digit Unicode escape."
+  },
+  "e703d6274a874dfbdc324f23c80545005dc1419f5d1c6049f96991a2cc076a45": {
+    "inputs": [
+      "instructions",
+      "index"
+    ],
+    "name": "ir.inst_u",
+    "summary": "Reads one instruction from the list. An index outside the list gives a placeholder copy instruction."
+  },
+  "ed0bd4790f7c4c06d79bb792e2c28628966254cbf4ef862806cb86dcf8631557": {
+    "inputs": [
+      "JSON values",
+      "object fields",
+      "field name"
+    ],
+    "name": "wire.parse_blob_map_opt",
+    "summary": "Reads an optional table of test replies. Converts ordinary strings to bytes and decodes strings marked as hexadecimal. Reports invalid entries."
+  },
+  "ed2d570ed13d8fe637b61068abe468a0bb99dc376157d595ea4167b9cb8e0a3c": {
+    "inputs": [
+      "module bytes",
+      "byte offset"
+    ],
+    "name": "bin.read_raw_str",
+    "summary": "Reads a length-prefixed byte string and converts it to text. Reports invalid UTF-8."
+  },
+  "eda24db8e84ddf411f229e2f6b79078f6a6e6b224da148a64609c264312ad955": {
+    "inputs": [
+      "stored values",
+      "element references"
+    ],
+    "name": "vm.alloc_list",
+    "summary": "Stores a list of references to its elements and returns its number along with the updated list of values."
+  },
+  "efae2ebe87817144c446365d2a2e86e19e1338011b9134d6ccfdb025a8eeb228": {
+    "inputs": [
+      "JSON values",
+      "object fields"
+    ],
+    "name": "wire.parse_mocks_opt",
+    "summary": "Reads optional test substitutes for the clock, random numbers, files and network replies. Reports an incorrectly shaped test-data object."
+  },
+  "efc1d9b78127bf9934c0127c4d707eac75a5dda33dece58866354b98242e5b7e": {
+    "inputs": [
+      "stored values",
+      "map entries",
+      "key reference"
+    ],
+    "name": "vm.map_del_vid",
+    "summary": "Builds a copy of the map without entries whose keys equal the requested key."
+  },
+  "f110821f1122d43d49b0f0d750ac09703f9a6edbfb29c8eef7c7187abf465c0e": {
+    "inputs": [
+      "blocks"
+    ],
+    "name": "check.compute_dominators",
+    "summary": "Finds which blocks can be reached and which earlier blocks every path to a given block must pass through."
+  },
+  "f145dcacefc11f92be458ab30b4c64262a22fed5b71012ba4a39b72976597be3": {
+    "inputs": [],
+    "name": "wire.opcode_table",
+    "summary": "Pairs each supported instruction name with its operation number and the rule for reading its arguments."
+  },
+  "f256b1f04f2134eb3352679e52665d7c6aa0541355ddf070889b73ca359da563": {
+    "inputs": [
+      "JSON bytes",
+      "byte offset"
+    ],
+    "name": "json.parse_string",
+    "summary": "Reads a quoted string, translates escapes and checks the resulting UTF-8. Reports missing quotes or invalid escape sequences."
+  },
+  "f28606ce7d8191768a4bc90f352fc35f28841929f75124d5f01aa2128d50e5ca": {
+    "inputs": [
+      "branch target",
+      "match payload type",
+      "blocks",
+      "required earlier blocks by block",
+      "declaration",
+      "block parameter types",
+      "required earlier blocks",
+      "register definitions",
+      "current block",
+      "instruction position",
+      "result available",
+      "may run forever"
+    ],
+    "name": "check.check_branch_edge",
+    "summary": "Checks the destination and the number and types of values sent there. A cycle needs a suitable loop header and, unless unbounded execution is allowed, a decreasing measure."
+  },
+  "f43a3dd16c69faea6ec897fdaad187824b2b7f50f0e87e1b88d63e72d38128b3": {
+    "inputs": [
+      "test substitutes",
+      "text numbers",
+      "byte string numbers"
+    ],
+    "name": "bf.mocks_bytes",
+    "summary": "Writes the optional test data, using shared table numbers for names and byte strings."
+  },
+  "fa9b42627e6d6edd48da46a888359b1453ec241405380149fe54afd0435816ba": {
+    "inputs": [
+      "rows of flags",
+      "row number",
+      "replacement row"
+    ],
+    "name": "check.set_boollist_u",
+    "summary": "Replaces one row of flags, leaving the original rows unchanged if the position is invalid."
+  },
+  "fad7dd0d11f4f71b8e2387a5c1637d25a72ace1710e4b34a31e22ae391383340": {
+    "inputs": [
+      "flags",
+      "index"
+    ],
+    "name": "ir.bool_u",
+    "summary": "Reads one flag from the list. An index outside the list gives false."
+  },
+  "fc3e99b954d2e6103b34455ab7333d0ffe6ce1bf773cbb7979c5a1dd5ed89fad": {
+    "inputs": [
+      "bytes"
+    ],
+    "name": "bin.raw_bytes",
+    "summary": "Prefixes the data with its byte count encoded in groups of seven bits."
+  },
+  "fc55bf3ac353f403a17f1d434304876541e38132d43f38ff5f5c6ccdd54c6229": {
+    "inputs": [
+      "blocks",
+      "is function body",
+      "expected result type",
+      "result available",
+      "may run forever",
+      "module",
+      "declaration",
+      "types",
+      "type lookup",
+      "known hole numbers"
+    ],
+    "name": "check.check_region",
+    "summary": "Checks the blocks in one section of code. Looks for duplicate registers, invalid branches, wrong return types and missing cases in a choice."
+  },
+  "fccc6054aff1bdbc1cadc1b360209461364979a0ece7ac4b54878939d88a9754": {
+    "inputs": [
+      "JSON values",
+      "entry number"
+    ],
+    "name": "wire.parse_terminator",
+    "summary": "Reads the final action of a block, such as returning a value, jumping, choosing a destination or reporting a trap. Rejects unknown actions."
+  },
+  "fe27949929fee2c81214e65e7c0fc1ce79ace49a40bc321d631196354a46afec": {
+    "inputs": [
+      "integer"
+    ],
+    "name": "bin.u32_le",
+    "summary": "Writes the lowest 32 bits as 4 bytes, with the low byte first."
+  }
+}

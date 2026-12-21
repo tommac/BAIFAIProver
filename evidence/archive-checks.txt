@@ -1,0 +1,63 @@
+cargo build --release --locked --offline
+    Finished `release` profile [optimized] target(s) in 0.02s
+target/release/baifaiprover history --verify output/history-latest --revision 2184a5460c33cbfae1d86293f8a9c310427fb6c0
+Checked 9 commits through 2184a5460c33cbfae1d86293f8a9c310427fb6c0. No compiler builds or semantic proofs were run.
+target/release/baifaiprover history_paper output/history-latest --check output/paper-history --tip 2184a5460c33cbfae1d86293f8a9c310427fb6c0
+Checked 3344 pages covering 279 objects at 2184a5460c33cbfae1d86293f8a9c310427fb6c0
+target/release/baifaiprover audit output/pilot
+{"claim":"execution only; no general compiler or safety proof","config_sha256":"c78ae4cc4ee4f17191c35168826973f22f6a14af6097fce294ac78f382c90c4a","contract_steps":0,"output_bytes":2,"output_sha256":"6ab5d0d823d6c395820281f3293fd1b68db260f3a861997cb2d3a42a2c9bc16a","rows":51,"status":"returned","steps":37,"value":"X2@48","volumes":1}
+bin.uleb128(300) = ac 02, 37 steps, 51 rows checked
+target/release/baifaiprover audit output/core
+{"claim":"execution only; no general compiler or safety proof","config_sha256":"1f134586de65a26c8d038d0fffc465cd09a4e596ad818093d363a0e512142f52","contract_steps":2468,"output_bytes":1230,"output_sha256":"5f072da687e9f75415547369445f561c67b22eea5cfc859d4db5abf3c3483f44","rows":783279,"status":"returned","steps":689050,"value":"tag1@783276","volumes":2}
+Independent compiler and output reconstructions both match every byte.
+target/release/baifaiprover check_paper output/core output/paper-core --compiler-source fixtures/seed.wire.json
+All 783,279 trace rows match the record. Checked the byte tables, receipts, index and all sections.
+target/release/baifaiprover check_paper output/pilot output/paper-pilot --compiler-source fixtures/seed.wire.json --history output/history-latest
+All 51 trace rows match the record. Checked the byte tables, receipts, index and all sections.
+target/release/baifaiprover bootstrap --verify --repo "../baifai" --revision 92054d7585a73d4b097bd2fd422bffffcf3c63d6 --out output/archived
+stage2   seed.bf + seed.json
+25000000 rows, 50 volumes
+50000000 rows, 100 volumes
+75000000 rows, 150 volumes
+100000000 rows, 200 volumes
+125000000 rows, 250 volumes
+150000000 rows, 300 volumes
+stage3   stage2/output.bf + seed.json
+25000000 rows, 50 volumes
+50000000 rows, 100 volumes
+75000000 rows, 150 volumes
+100000000 rows, 200 volumes
+125000000 rows, 250 volumes
+150000000 rows, 300 volumes
+example-core   stage2/output.bf + core.json
+example-io   stage2/output.bf + io.json
+example-holes   stage2/output.bf + holes.json
+example-raytracer   stage2/output.bf + raytracer.json
+Checked 6 recorded executions for 92054d7585a73d4b097bd2fd422bffffcf3c63d6, 347,619,003 rows
+target/release/baifaiprover bootstrap --verify --repo "../baifai" --revision c3716bd3fb1e9a69dfb2fb1a3dcb9ed0d79c6f92 --out output/current
+stage1   seed.bf + expanded.json
+25000000 rows, 50 volumes
+50000000 rows, 100 volumes
+75000000 rows, 150 volumes
+100000000 rows, 200 volumes
+125000000 rows, 250 volumes
+150000000 rows, 300 volumes
+stage2   stage1/output.bf + source.json
+25000000 rows, 50 volumes
+50000000 rows, 100 volumes
+75000000 rows, 150 volumes
+100000000 rows, 200 volumes
+125000000 rows, 250 volumes
+stage3   stage2/output.bf + source.json
+25000000 rows, 50 volumes
+50000000 rows, 100 volumes
+75000000 rows, 150 volumes
+100000000 rows, 200 volumes
+125000000 rows, 250 volumes
+example-core   stage2/output.bf + core.json
+example-io   stage2/output.bf + io.json
+example-holes   stage2/output.bf + holes.json
+example-raytracer   stage2/output.bf + raytracer.json
+Checked 7 recorded executions for c3716bd3fb1e9a69dfb2fb1a3dcb9ed0d79c6f92, 460,917,082 rows
+target/release/baifaiprover check_paper output/current/stage2 output/paper-current --compiler-source fixtures/current.bf2.json --history output/history-latest
+All 142,373,905 trace rows match the record. Checked the byte tables, receipts, index and all sections.

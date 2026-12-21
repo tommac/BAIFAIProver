@@ -1,0 +1,51 @@
+1 ENTER 118354 D0 300
+2 REGION body
+3 F 118404 and_bits 300 4294967295 -> %0=300
+4 F 118414 const_bytes -> %1=X0@4
+5 F 118417 jmp () -> B1 300 X0@4 6
+6 F 118434 copy 300 -> %2=300
+7 F 118438 copy X0@4 -> %3=X0@7
+8 F 118442 copy 6 -> %4=6
+9 F 118446 and_bits 300 127 -> %5=44
+10 F 118453 ushr 300 7 -> %6=2
+11 F 118459 ne 2 0 -> %7=true
+12 RANK 118426 6 back=false previous=None
+13 F 118465 br true -> B2
+14 F 118475 or_bits 44 128 -> %8=172
+15 F 118482 call 172
+16 ENTER 60216 D1 172
+17 REGION body
+18 F 60266 const_bytes -> %0=X256@18
+19 F 60269 and_bits 172 255 -> %1=172
+20 F 60276 wadd 172 1 -> %2=173
+21 F 60282 bytes_slice X256@18 172 173 -> %3=tag1@21
+22 F 60290 match tag1@21 -> B2 X1@21
+23 F 60312 ret X1@21
+24 LEAVE 60216 D1 X1@21
+25 BIND 118482 %9=X1@21
+26 F 118520 bytes_concat X0@7 X1@21 -> %10=X1@26
+27 F 118526 wsub 6 1 -> %11=5
+28 F 118532 jmp () -> B1 2 X1@26 5
+29 F 118434 copy 2 -> %2=2
+30 F 118438 copy X1@26 -> %3=X1@30
+31 F 118442 copy 5 -> %4=5
+32 F 118446 and_bits 2 127 -> %5=2
+33 F 118453 ushr 2 7 -> %6=0
+34 F 118459 ne 0 0 -> %7=false
+35 RANK 118426 5 back=true previous=Some(6)
+36 F 118465 br false -> B3
+37 F 118544 call 2
+38 ENTER 60216 D1 2
+39 REGION body
+40 F 60266 const_bytes -> %0=X256@40
+41 F 60269 and_bits 2 255 -> %1=2
+42 F 60276 wadd 2 1 -> %2=3
+43 F 60282 bytes_slice X256@40 2 3 -> %3=tag1@43
+44 F 60290 match tag1@43 -> B2 X1@43
+45 F 60312 ret X1@43
+46 LEAVE 60216 D1 X1@43
+47 BIND 118544 %12=X1@43
+48 F 118582 bytes_concat X1@30 X1@43 -> %13=X2@48
+49 F 118588 ret X2@48
+50 LEAVE 118354 D0 X2@48
+51 HALT returned X2@48 F=37 C=0

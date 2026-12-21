@@ -1,0 +1,6 @@
+name = "BAIFAIProver"
+version = "0.1.0"
+defaultTargets = ["BAIFAIProver"]
+
+[[lean_lib]]
+name = "BAIFAIProver"
