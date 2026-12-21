@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you cite BAIFAIProver, please use the software information below."
+title: BAIFAIProver
+type: software
+version: "0.1.0"
+authors:
+  - family-names: Maciejewski
+    given-names: Tom
+    email: "tom@certXiv.org"
+repository-code: "https://github.com/tommac/BAIFAIProver"
+url: "https://baifai.dev/prover/"
+license: MIT

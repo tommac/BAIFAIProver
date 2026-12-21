@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Tom Maciejewski">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>BAIFAI Reader</title>
@@ -65,6 +66,7 @@ details{font-size:13px;color:var(--light)}summary{cursor:pointer;color:var(--tea
 dialog{max-width:min(92vw,560px);border:0;border-radius:14px;background:var(--paper);color:var(--ink);padding:22px 32px}
 dialog h2{margin:4px 0 18px}dialog::backdrop{background:#10353682}
 dialog button{float:right;color:var(--teal);font-weight:600}
+dialog a{color:var(--teal)}dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}
 dt{font:bold 14px var(--mono);margin-top:12px}dd{margin:2px 0}
 @media(max-width:800px){
 header{height:62px;gap:10px;padding:0 15px}header svg{width:25px}header strong{font-size:16px}header em{font-size:19px}
@@ -121,6 +123,12 @@ header,aside,nav,#toolbar,#help,#details{display:none!important}
 <dt>F, C, X2@48</dt><dd>F counts a calculation step. C counts a contract step. X2@48 means two bytes whose value was defined on row 48.</dd>
 </dl>
 <p>Only one path runs for a particular input. “Line by line” shows the available paths. “Follow a run” shows recorded events in the order they actually occurred.</p>
+<h2>About the Reader</h2>
+<p><strong>Tom Maciejewski</strong> (tom@certXiv.org) is the creator and developer of both <a href="https://github.com/tommac/baifai">BAIFAI</a> and <a href="https://github.com/tommac/BAIFAIProver">BAIFAIProver</a>.</p>
+<details id="license"><summary>MIT License</summary>
+<p>This license covers the Reader software and the bundled BAIFAI examples. Your own programs keep their existing terms. See the <a href="https://github.com/tommac/BAIFAIProver/blob/main/NOTICE.md">source credits</a> for the origins of the examples and English explanations.</p>
+<pre>@@LICENSE@@</pre>
+</details>
 </dialog>
 <script id="payload" type="application/json">@@PAYLOAD@@</script>
 <script>

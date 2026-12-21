@@ -280,7 +280,9 @@ def render_html(modules, initial):
     data=json.dumps(dict(modules=modules,initial=initial),ensure_ascii=True,separators=(',',':'))
     if len(data)>2_000_000:
         data=json.dumps({'gzip':base64.b64encode(gzip.compress(data.encode('ascii'),mtime=0)).decode('ascii')})
-    return TEMPLATE.read_text(encoding='utf8').replace('@@PAYLOAD@@', data.replace('<',r'\u003c'))
+    license_text = (ROOT / 'LICENSE').read_text(encoding='utf8')
+    template = TEMPLATE.read_text(encoding='utf8').replace('@@LICENSE@@', html.escape(license_text))
+    return template.replace('@@PAYLOAD@@', data.replace('<',r'\u003c'))
 
 
 def engine():

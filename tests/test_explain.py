@@ -1,5 +1,6 @@
 """Cross-check the English guide against source paths, physical offsets and replayed runs."""
 from pathlib import Path
+import html
 import json
 import subprocess
 import sys
@@ -117,6 +118,11 @@ class ReaderTests(unittest.TestCase):
         self.assertNotIn('</script><img',text)
         sample=explain.load(FIX/'core.bf')
         self.assertIn('-9223372036854775808',explain.find(sample,'math.abs')['source'])
+
+    def test_reader_includes_license_without_changing_source(self):
+        text = explain.render_html([dict(title='@@LICENSE@@')],'test')
+        self.assertIn(html.escape((ROOT/'LICENSE').read_text()),text)
+        self.assertIn('"title":"@@LICENSE@@"',text)
 
     def test_compact_and_json_cli(self):
         out=self.path/'guide.json'

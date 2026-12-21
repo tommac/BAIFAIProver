@@ -1,5 +1,9 @@
 # BAIFAIProver
 
+**Tom Maciejewski** ([tom@certXiv.org](mailto:tom@certXiv.org)) is the creator and developer of both [BAIFAI](https://github.com/tommac/baifai) and BAIFAIProver.
+
+BAIFAIProver is available under the [MIT License](LICENSE). You can use, modify and sell the software, including in commercial and closed-source products. Keep the copyright and permission notices in copies or substantial portions of the software. See [source credits](NOTICE.md) for the bundled BAIFAI examples.
+
 Read a [BAIFAI](https://github.com/tommac/baifai) program in plain English, follow it one instruction at a time, and check the compiler's work on paper. This companion runs separately from the language repository.
 
 **[Try BAIFAI Prover on baifai.dev](https://baifai.dev/prover/)** or [open the online Reader](https://baifai.dev/prover/reader/). To use the [offline Reader](reader/BAIFAI-Reader.html), download the raw HTML file and open it in a current browser. It contains the guide, both compiler versions and seven worked runs. Everything stays on your machine. To read directly on GitHub, try [factorial](docs/FACTORIAL.md), [guarded division](docs/COMPACT.md), [the four compiler passes](docs/COMPILER-ENTRY.md) or [all 51 rows of a byte calculation](docs/ENCODE-300.md).

@@ -107,7 +107,8 @@ def landing(home, rows):
                   r'\1Read BAIFAI in English, check a calculation on paper or download the compiler and Prover."', head)
     head = re.sub(r'(<meta property="og:title" content=")[^"]+"', r'\1BAIFAI Prover"', head)
     head = head.replace('"https://baifai.dev/"','"https://baifai.dev/prover/"')
-    head = replace(head,'</head>','<link rel="stylesheet" href="/prover/prover.css">\n'
+    head = replace(head,'</head>','<meta name="author" content="Tom Maciejewski">\n'
+                  '<link rel="stylesheet" href="/prover/prover.css">\n'
                   '<script src="/prover/prover.js" defer></script>\n</head>')
     html = (HERE/'prover.html').read_text()
     arrow = re.search('<svg [^>]*class="icon arrow".*?</svg>',home)[0]
@@ -142,6 +143,9 @@ def integrate(base, out):
     feature = ('<section class="wrap deeper" id="prover"><div><h2>BAIFAI Prover</h2>'
                '<p>Read 182 compiler functions in plain English. Step through seven recorded runs '
                'or check a calculation on paper.</p>'
+               '<p><strong>Tom Maciejewski</strong> (tom@certXiv.org) created and developed both '
+               'BAIFAI and BAIFAIProver. Both are available under the '
+               '<a class="textlink" href="/prover/#license">MIT License</a>.</p>'
                f'<p><a class="textlink" href="/prover/#downloads">Download and run both projects {arrow}</a>'
                f' &nbsp; <a class="textlink" href="https://github.com/tommac/BAIFAIProver">Prover on GitHub {arrow}</a></p></div>'
                f'<a class="button" href="/prover/">Explore Prover {arrow}</a></section>\n')

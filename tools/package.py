@@ -24,7 +24,8 @@ def prepare(dest):
 
 def collect(work):
     paths = {}
-    for rel in ('README.md','.gitignore','.gitattributes','Makefile','Cargo.toml','Cargo.lock',
+    for rel in ('README.md','LICENSE','NOTICE.md','CITATION.cff',
+                '.gitignore','.gitattributes','Makefile','Cargo.toml','Cargo.lock',
                 'formal/lean-toolchain','formal/lake-manifest.json','formal/lakefile.toml','formal/claims.txt'):
         paths[rel] = ROOT/rel
     for pattern in ('website/*.py','website/*.js','website/*.css','website/*.cjs','website/*.html',

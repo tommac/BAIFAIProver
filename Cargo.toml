@@ -2,6 +2,10 @@
 name = "baifaiprover"
 version = "0.1.0"
 edition = "2021"
+authors = ["Tom Maciejewski <tom@certXiv.org>"]
+license = "MIT"
+repository = "https://github.com/tommac/BAIFAIProver"
+homepage = "https://baifai.dev/prover/"
 description = "Independent reader and recording interpreter for BAIFAI v2"
 
 [dependencies]

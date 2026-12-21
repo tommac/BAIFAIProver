@@ -81,6 +81,15 @@ class PublicSiteTests(unittest.TestCase):
         self.assertEqual(before + after,(self.base/'index.html').read_text())
         self.assertIn('href="/prover/#downloads"',feature)
         page = (self.output/'prover/index.html').read_text()
+        reader = (self.output/'prover/reader/index.html').read_text()
+        for section in (feature, page, reader):
+            self.assertIn('Tom Maciejewski',section)
+            self.assertIn('tom@certXiv.org',section)
+            self.assertIn('MIT License',section)
+        for repo in ('baifai','BAIFAIProver'):
+            self.assertIn(f'https://github.com/tommac/{repo}/blob/main/LICENSE',page)
+        self.assertIn(build.escape((build.ROOT/'LICENSE').read_text()),reader)
+        self.assertIn('id="license"',page)
         self.assertIn('id="downloads"',page)
         self.assertIn('href="https://github.com/tommac/baifai"',page)
         self.assertIn('href="https://github.com/tommac/baifai/archive/refs/heads/main.zip"',page)
