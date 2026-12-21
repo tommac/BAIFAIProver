@@ -57,6 +57,23 @@
 #journal li code{font-size:14px;color:var(--muted);white-space:pre-wrap}
 .claims h3:not(:first-child){margin-top:29px}
 .claims a.textlink{margin-top:18px}
+.install-link{margin-top:22px}
+.downloads{background:var(--wash);border-top:1px solid var(--line);padding-block:clamp(44px,5vw,76px)}
+.downloads .wrap>p{max-width:88ch}
+.kits,.together{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
+.together{border-top:1px solid var(--line);padding-top:32px}
+.kits article{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:clamp(18px,2.3vw,32px);overflow-wrap:anywhere}
+.kits h3{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:27px}
+.kits .version{display:inline-block}
+.kits .actions{margin:24px 0}
+.kits .detail{font-size:15px;margin-bottom:0}
+.downloads .snippet{font-size:14px}
+.downloads pre{padding:39px 16px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.downloads pre code{padding:0}
+@media(max-width:1010px){
+ .kits,.together{grid-template-columns:minmax(0,1fr)}
+ .kits .actions{justify-content:flex-start}
+}
 @media(max-width:980px){
  .proof-intro,.proof-band{gap:5%;grid-template-columns:1fr 1fr}
  .prover .button{font-size:14px;padding-inline:12px;gap:7px}
@@ -90,7 +107,7 @@
  .legend{font-size:12px}
 }
 @media print{
- header,footer,dialog,.encoder,.actions,.trace-links,.textlink{display:none!important}
+ header,footer,dialog,.encoder,.actions,.trace-links,.textlink,.downloads{display:none!important}
  .prover .wrap{width:100%}
  .proof-intro,.proof-band,.trace{display:block;padding-block:15px}
  .prover p,#journal li,#journal li code{font-size:10pt}

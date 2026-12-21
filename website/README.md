@@ -2,6 +2,22 @@
 
 [BAIFAI Prover](https://baifai.dev/prover/) and [the Reader](https://baifai.dev/prover/reader/) are static pages. The code, tests and publishing inputs live in BAIFAIProver. The language checkout remains read-only. This section uses the site’s existing navigation, local font, theme and search. The calculator performs unsigned 32-bit arithmetic in the browser. The 51 recorded rows always belong to the archived run with input 300.
 
+## Public downloads and first runs
+
+The [homepage subsection](https://baifai.dev/#prover) leads to the [download guide](https://baifai.dev/prover/#downloads). Both source links point to GitHub archives of the current public `main` branches. The version badges describe the tested Cargo packages. The archives move with each push, so record the exact commits for repeatable work. Use the ZIP comment to identify the revision, for example `python3 -c 'import zipfile; print(zipfile.ZipFile("baifai-main.zip").comment.decode())'`.
+
+For each release, download [BAIFAI](https://github.com/tommac/baifai/archive/refs/heads/main.zip) and [BAIFAIProver](https://github.com/tommac/BAIFAIProver/archive/refs/heads/main.zip) without GitHub credentials. Check the folder names, version badges and dependencies. Extract both into the same new directory and run each command block from that directory in a fresh shell. Use the results below to review changes before updating the copy.
+
+| Check | Expected result at BAIFAI [753d85b](https://github.com/tommac/baifai/tree/753d85baa45fb0afd814c84032423709bc8de1d4) and Prover [2986874](https://github.com/tommac/BAIFAIProver/tree/29868746e7a9cf12c1a7411d2ccb59da3fda10bb) |
+| --- | --- |
+| Run the BAIFAI example | Both arithmetic and loop tests pass |
+| Audit the Prover record | Two bytes `ac 02`, 37 steps and 51 rows |
+| [Use both projects](https://baifai.dev/prover/#together) | 15 region proofs, 783,483 replayed rows and 1,230 guest bytes for `core` |
+
+The combined example checks the maintained compiler. Its row count differs from the archived compiler’s `core` example in [the reproduction guide](../docs/REPRODUCE.md). Check the [published seven-build results](https://github.com/tommac/baifai/blob/753d85baa45fb0afd814c84032423709bc8de1d4/verification/results.json) separately from Prover’s thirteen historical and maintained builds. Do not add the two sets of rows together. The Lean argument assumes shared operation semantics for the extracted code. The [pass guide](https://github.com/tommac/baifai/tree/753d85baa45fb0afd814c84032423709bc8de1d4/verification) details what remains trusted.
+
+**Evolution proposal.** The combined check needs an explicit `BAIFAI_PROVER` path because the GitHub ZIP and a Git clone use different folder names. Add a BAIFAI command that reports the required companion revision, compatible compiler digest and missing tools before a long rebuild. Test it with both layouts, a mismatched compiler and a missing Lean toolchain. This is a proposal for the language project. No change to its evolution records or signed population is part of this release.
+
 ## Integrate on every full website release
 
 The BAIFAI website generator replaces its entire output directory. **Apply this step after building the base site and before publishing a replacement release.** A base-only deployment would remove the Prover routes. The following commands run from this repository, require Python 3.9+ and expect the site builder to have produced a clean base. Use fresh paths on each run.
@@ -22,7 +38,7 @@ python3 -B -m unittest discover -s tests -p test_website.py
 node website/test-browser.cjs http://127.0.0.1:8738
 ```
 
-The browser test tries six viewport widths, calculator boundaries, all 51 raw rows, deep links into both compiler versions, the theme switch, site search and factorial row 105. An optional second argument specifies an existing screenshot directory. For an accurate local preview, serve the same header policy as the production host, including `default-src 'self'`. The production test exercises that policy directly.
+The browser test tries six viewport widths, both repository and archive links, the three copy controls, calculator boundaries, all 51 raw rows, deep links into both compiler versions, the theme switch, site search and factorial row 105. The test checks the destinations of external links locally. Test the actual ZIPs separately. An optional second argument specifies an existing screenshot directory. For an accurate local preview, serve the same header policy as the production host, including `default-src 'self'`. The production test exercises that policy directly.
 
 ## Scope of the files
 

@@ -19,6 +19,9 @@ PAGES = [
      'Line by line translator factorial compact wire instructions compiler passes'],
     ['A compiler calculation', '/prover/#trace', 'Follow all 51 rows of a byte calculation.',
      'bin.uleb128 300 AC 02 byte encoding steps'],
+    ['Download and run BAIFAI and Prover', '/prover/#downloads',
+     'Build the language or audit your first compiler recording.',
+     'Install latest source ZIP GitHub Rust Cargo Make Python macOS Linux BAIFAIProver'],
 ]
 RESOURCES = {
     'calculation.pdf':'evidence/Compiler-calculation.pdf',
@@ -101,7 +104,7 @@ def landing(home, rows):
     footer = body.split('</main>')[1]
     head = re.sub(r'<title>.*?</title>', '<title>BAIFAI Prover — Check the compiler by hand</title>', head)
     head = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]+"',
-                  r'\1Read BAIFAI in English and check a compiler calculation on paper."', head)
+                  r'\1Read BAIFAI in English, check a calculation on paper or download the compiler and Prover."', head)
     head = re.sub(r'(<meta property="og:title" content=")[^"]+"', r'\1BAIFAI Prover"', head)
     head = head.replace('"https://baifai.dev/"','"https://baifai.dev/prover/"')
     head = replace(head,'</head>','<link rel="stylesheet" href="/prover/prover.css">\n'
@@ -136,8 +139,11 @@ def integrate(base, out):
     write(dest/'index.html',landing(home,rows))
     arrow = re.search('<svg [^>]*class="icon arrow".*?</svg>',home)[0]
     marker = '<section class="principles">'
-    feature = ('<section class="wrap deeper"><div><h2>BAIFAI Prover</h2>'
-               '<p>Read the compiler in plain English and check a calculation on paper.</p></div>'
+    feature = ('<section class="wrap deeper" id="prover"><div><h2>BAIFAI Prover</h2>'
+               '<p>Read 182 compiler functions in plain English. Step through seven recorded runs '
+               'or check a calculation on paper.</p>'
+               f'<p><a class="textlink" href="/prover/#downloads">Download and run both projects {arrow}</a>'
+               f' &nbsp; <a class="textlink" href="https://github.com/tommac/BAIFAIProver">Prover on GitHub {arrow}</a></p></div>'
                f'<a class="button" href="/prover/">Explore Prover {arrow}</a></section>\n')
     before, rest = home.split(marker)
     block, after = rest.split('</section>',1)
@@ -153,7 +159,7 @@ def integrate(base, out):
         'inspect the exact bytes and print a four-page worksheet.</p>\n'+end)
     files['search.json'] = json.dumps(json.loads(files['search.json'])+PAGES,ensure_ascii=False)+'\n'
     files['llms.txt'] = files['llms.txt'].rstrip()+'\n'+''.join(
-        f'- [{name}]({HOST}{url}) — {summary}\n' for name,url,summary,_ in PAGES[:2])
+        f'- [{name}]({HOST}{url}) — {summary}\n' for name,url,summary,_ in PAGES if url != '/prover/#trace')
     files['sitemap.xml'] = replace(files['sitemap.xml'],'</urlset>',
         ''.join(f'<url><loc>{HOST}{row[1]}</loc></url>\n' for row in PAGES[:2])+'</urlset>')
     for name, body in files.items():

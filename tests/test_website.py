@@ -73,6 +73,28 @@ class PublicSiteTests(unittest.TestCase):
         self.assertEqual(len(ET.parse(self.output/'sitemap.xml').getroot()),2)
         self.assertIn('https://baifai.dev/prover/',(self.output/'llms.txt').read_text())
 
+    def test_homepage_and_downloads(self):
+        build.integrate(self.base,self.output)
+        home = (self.output/'index.html').read_text()
+        before, feature = home.split('\n<section class="wrap deeper" id="prover">')
+        feature, after = feature.split('</section>\n')
+        self.assertEqual(before + after,(self.base/'index.html').read_text())
+        self.assertIn('href="/prover/#downloads"',feature)
+        page = (self.output/'prover/index.html').read_text()
+        self.assertIn('id="downloads"',page)
+        self.assertIn('href="https://github.com/tommac/baifai"',page)
+        self.assertIn('href="https://github.com/tommac/baifai/archive/refs/heads/main.zip"',page)
+        self.assertIn('target/release/baifai run examples/core.bf --json',page)
+        self.assertIn('"$P" audit output/pilot',page)
+        self.assertIn('href="https://github.com/tommac/BAIFAIProver"',page)
+        self.assertIn('href="https://github.com/tommac/BAIFAIProver/archive/refs/heads/main.zip"',page)
+        self.assertIn('cd BAIFAIProver-main',page)
+        self.assertIn('cd baifai-main',page)
+        self.assertIn('href="https://github.com/tommac/BAIFAIProver"',feature)
+        self.assertIn('export BAIFAI_PROVER="$PWD/../BAIFAIProver-main"',page)
+        self.assertIn('python3 -B verification/run.py core',page)
+        self.assertEqual(page.count('class="copy"'),3)
+
     def test_reject_overwrite_and_conflicting_routes(self):
         for dest in (self.base,self.base/'dist',self.base.parent):
             with self.assertRaises(ValueError):

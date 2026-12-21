@@ -25,6 +25,30 @@ const shots = process.argv[3];
     };
     await page.goto(root+'/');
     await checkWidth();
+    await page.locator('#prover').scrollIntoViewIfNeeded();
+    await shot('subsection');
+    await page.locator('#prover a[href="/prover/#downloads"]').click();
+    await page.waitForURL('**/prover/#downloads');
+    await page.waitForSelector('#downloads');
+    await page.evaluate(()=>document.fonts.ready);
+    await shot('downloads');
+    const kits = page.locator('.kits');
+    for (const name of ['baifai','BAIFAIProver']) {
+      const repo = 'https://github.com/tommac/'+name;
+      assert.equal(await kits.locator('a[href="'+repo+'"]').count(),1);
+      assert.equal(await kits.locator('a[href="'+repo+'/archive/refs/heads/main.zip"]').count(),1);
+      assert.match(await kits.innerText(), new RegExp('cd '+name+'-main'));
+    }
+    assert.equal(await page.locator('.downloads .snippet').count(),3);
+    for (const box of await page.locator('.downloads .snippet').all()) {
+      await box.locator('.copy').click();
+      await box.getByText(/^(Copied|Selected)$/).waitFor();
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#prover-kit').evaluate(el=>el.scrollIntoView());
+    await shot('downloads-phone');
+    await page.goto(root+'/');
+    await page.setViewportSize({width:1366,height:910});
     await page.locator('main a[href="/prover/"]').first().click();
     await page.waitForURL('**/prover/');
     await page.waitForSelector('#presets button');
@@ -66,6 +90,11 @@ const shots = process.argv[3];
     assert.match(await page.locator('.selected').innerText(),/X2@48/);
     await page.goto(root+'/docs/verification/');
     await page.locator('article a[href="/prover/"]').first().click();
+    await page.locator('.install-link').click();
+    await page.waitForURL('**/prover/#downloads');
+    await page.click('#search-open');
+    await page.fill('#query','download prover');
+    await page.locator('#matches a[href="/prover/#downloads"]').first().click();
     await page.click('#search-open');
     await page.fill('#query','reader');
     await page.locator('#matches a[href="/prover/reader/"]').first().click();
@@ -76,6 +105,6 @@ const shots = process.argv[3];
     await page.press('#toolbar input','Enter');
     assert.match(await page.locator('.selected').innerText(),/5 × 24 gives 120/);
     assert.deepEqual(errors,[]);
-    console.log('Passed widths, encoding boundaries, all 51 rows, navigation, search, calculator and Reader.');
+    console.log('Passed widths, downloads, copy controls, encoding boundaries, all 51 rows, navigation, search, calculator and Reader.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

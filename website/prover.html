@@ -9,6 +9,7 @@
     <a class="button primary" href="/prover/reader/">Open the Reader @ARROW@</a>
     <a class="button" href="/prover/calculation.pdf">Four-page PDF @PDF@</a>
    </div>
+   <a class="textlink install-link" href="#downloads">Download and run BAIFAI and Prover @PDF@</a>
   </div>
   <section class="encoder" aria-label="Interactive byte encoder">
    <div class="routine"><code>bin.uleb128</code><span>Try a number</span></div>
@@ -63,9 +64,77 @@
   <p>Lean checks a model of the encoder, including how its output decodes, and a model of this exact run. Read the <a href="/prover/argument.txt">step-by-step argument</a> and <a href="/prover/lean.txt">proof audit</a> to see the assumptions.</p>
   <h3>Compiler builds</h3>
   <p>Two compiler versions reproduced themselves byte for byte. The companion replayed 808,536,085 rows across 13 builds. The <a href="/prover/passes.txt">pass index</a> gives the row ranges for each stage.</p>
+  <p>Prover also rebuilt nine historical revisions and matched <a href="https://github.com/tommac/BAIFAIProver/blob/main/evidence/revisions-latest.json">all 46 byte comparisons</a>. These reconstructions show what the archived sources produce under the recorded build conditions.</p>
+  <h3>Compiler pass checks</h3>
+  <p>In a separate <a href="https://github.com/tommac/baifai/blob/753d85baa45fb0afd814c84032423709bc8de1d4/verification/results.json">seven-build study</a>, BAIFAI and Prover checked the four compiler passes on each input, including the compiler itself. Lean checked 270 regions of code under a shared interpretation of operations. <a href="#together">Try one of the builds</a>.</p>
   <h3>Work still open</h3>
   <p>The compiler entry proof assumes four pass specifications. Proving that the actual passes meet them and that the full VM agrees with the model remains open. Replay also relies on the recording software and its host.</p>
   <a class="textlink" href="/prover/reader/?module=3&amp;function=selfhost.compile_wire_to_bf">Explore the four passes @ARROW@</a>
+ </div>
+</section>
+<section class="downloads" aria-labelledby="downloads">
+ <div class="wrap">
+  <h2 id="downloads">Download and run</h2>
+  <p>Each project runs independently. To get started without installing anything, <a href="/prover/reader/">open the Reader</a>.</p>
+  <p>On macOS or Linux, install <a href="https://rustup.rs/">Rust with Cargo</a>, Python 3.9 or newer, Make and a C linker. Use Xcode Command Line Tools on macOS or the build tools for your Linux distribution. The first build needs internet access.</p>
+  <p>To <a href="#together">check a build with both projects</a>, extract both ZIPs into the same folder before building. Start each example in a new terminal in that folder.</p>
+  <div class="kits">
+   <article aria-labelledby="language-kit">
+    <h3 id="language-kit">BAIFAI <span class="version">v2.0.0</span></h3>
+    <p>Build the compiler from source, then run the arithmetic and loop tests in a sample program.</p>
+    <div class="actions">
+     <a class="button primary" href="https://github.com/tommac/baifai/archive/refs/heads/main.zip">BAIFAI source ZIP @PDF@</a>
+     <a class="textlink" href="https://github.com/tommac/baifai">BAIFAI on GitHub @ARROW@</a>
+    </div>
+    <p>Extract the latest <code>main</code> ZIP. Run these commands from the folder that contains <code>baifai-main</code>.</p>
+    <div class="snippet">
+     <button type="button" class="copy" aria-label="Copy BAIFAI commands"><span aria-live="polite">Copy</span></button>
+     <pre tabindex="0"><code>cd baifai-main
+make
+target/release/baifai run examples/core.bf --json</code></pre>
+    </div>
+    <p><strong>Check the result</strong> &nbsp;Look for <code>"success":true</code> and <code>passed</code> on both <code>test.arithmetic</code> and <code>test.loop_sum</code>.</p>
+    <p class="detail">Tested with <a href="https://github.com/tommac/baifai/tree/753d85baa45fb0afd814c84032423709bc8de1d4">revision 753d85b</a>. The latest source can change. Continue with the <a href="/start/">language tutorial</a>.</p>
+   </article>
+   <article aria-labelledby="prover-kit">
+    <h3 id="prover-kit">BAIFAI Prover <span class="version">v0.1.0</span></h3>
+    <p>Record how the compiler encodes 300, then audit every step against the rules behind the paper example.</p>
+    <div class="actions">
+     <a class="button primary" href="https://github.com/tommac/BAIFAIProver/archive/refs/heads/main.zip">Prover source ZIP @PDF@</a>
+     <a class="textlink" href="https://github.com/tommac/BAIFAIProver">Prover on GitHub @ARROW@</a>
+    </div>
+    <p>Extract the latest <code>main</code> ZIP. Run these commands from the folder that contains <code>BAIFAIProver-main</code>.</p>
+    <div class="snippet">
+     <button type="button" class="copy" aria-label="Copy Prover commands"><span aria-live="polite">Copy</span></button>
+     <pre tabindex="0"><code>cd BAIFAIProver-main
+cargo fetch --locked
+make build
+mkdir -p output
+P=target/release/baifaiprover
+"$P" record fixtures/seed.bf \
+  --entry bin.uleb128 --arg 300 --out output/pilot
+"$P" audit output/pilot</code></pre>
+    </div>
+    <p><strong>Check the result</strong> &nbsp;Compare the two bytes <code>ac 02</code>, 37 function steps and 51 total rows with the <a href="#trace">recorded calculation</a>.</p>
+    <p class="detail">Keep the source folder in place. For a repeat run, change both occurrences of <code>output/pilot</code> to a new path. Only the <a href="https://github.com/tommac/BAIFAIProver/blob/main/docs/REPRODUCE.md">formal proof checks</a> require Lean.</p>
+   </article>
+  </div>
+  <article class="together" aria-labelledby="together">
+   <div>
+    <h3 id="together">Check a build with both projects</h3>
+    <p>After both examples pass, follow the sample program through parsing, linking, checking and byte encoding. Prover replays the compiler’s work and Lean checks the extracted code.</p>
+    <p>For this optional step, install <code>zstd</code> and <a href="https://github.com/leanprover/elan">elan</a> with Lean 4.37.1. Open a fresh terminal in the folder containing both projects.</p>
+   </div>
+   <div>
+    <div class="snippet">
+     <button type="button" class="copy" aria-label="Copy combined check commands"><span aria-live="polite">Copy</span></button>
+     <pre tabindex="0"><code>cd baifai-main
+export BAIFAI_PROVER="$PWD/../BAIFAIProver-main"
+python3 -B verification/run.py core</code></pre>
+    </div>
+    <p>For <code>core</code>, expect 15 region proofs, 783,483 replayed rows and 1,230 output bytes. See the <a href="https://github.com/tommac/baifai/tree/main/verification">compiler pass guide</a> for the assumptions and the full seven-build check.</p>
+   </div>
+  </article>
  </div>
 </section>
 </div>

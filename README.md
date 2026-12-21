@@ -33,6 +33,8 @@ The compiler entry proof establishes pass order and error propagation. Its seman
 
 ## Try it from a fresh clone
 
+The [download guide](https://baifai.dev/prover/#downloads) has the latest source ZIPs and tested first runs for both projects. Extract the [Prover archive](https://github.com/tommac/BAIFAIProver/archive/refs/heads/main.zip) and open a terminal inside `BAIFAIProver-main`, or run `git clone https://github.com/tommac/BAIFAIProver.git` and enter `BAIFAIProver`. The examples below run independently of the [language toolchain](https://github.com/tommac/baifai).
+
 The four-page PDF and the offline Reader are ready to open. For a new translation, Python 3.9 or later suffices.
 
 ```sh
