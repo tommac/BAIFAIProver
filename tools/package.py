@@ -25,11 +25,11 @@ def prepare(dest):
 def collect(work):
     paths = {}
     for rel in ('README.md','LICENSE','NOTICE.md','CITATION.cff',
-                '.gitignore','.gitattributes','Makefile','Cargo.toml','Cargo.lock',
+                '.gitignore','.gitattributes','Makefile',
                 'formal/lean-toolchain','formal/lake-manifest.json','formal/lakefile.toml','formal/claims.txt'):
         paths[rel] = ROOT/rel
     for pattern in ('website/*.py','website/*.js','website/*.css','website/*.cjs','website/*.html',
-                    'website/*.md','docs/*.md','docs/reader.png','src/*.rs','tools/*.py','tools/*.md','tools/guide.json','tests/*.rs','tests/*.py',
+                    'website/*.md','docs/*.md','docs/reader.png','prover/*.bfc','prover/*.bf','prover/*.c','prover/*.json','prover/c11/*.c','prover/c11/*.h','tools/*.py','tools/*.md','tools/guide.json','tests/*.py',
                     'reader/*.html','evidence/*.json','evidence/*.pdf','evidence/*.txt','fixtures/*.bfc',
                     'formal/*.md','formal/*.lean','formal/BAIFAIProver/*.lean',
                     'formal/BAIFAIProver/pilot-300.txt','fixtures/*.bf','fixtures/*.json'):

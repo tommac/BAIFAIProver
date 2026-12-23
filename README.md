@@ -46,10 +46,9 @@ python3 -B tools/explain.py fixtures/reading.bfc --function safe_div
 python3 -B tools/explain.py fixtures/current.bf2.json --function selfhost.compile_wire_to_bf --out output/compiler.html
 ```
 
-For a recorded calculation, install Rust with Cargo and use the following commands from the project root. The first line fetches the locked dependencies. The Makefile then builds offline. Use a new output path on repeat runs.
+For a recorded calculation, install a C11 compiler (`clang`) and `make`, and use the following commands from the project root. The Makefile compiles the zero-Rust pure-BAIFAI + freestanding C11 recorder offline. Use a new output path on repeat runs.
 
 ```sh
-cargo fetch --locked
 make build
 P=target/release/baifaiprover
 mkdir -p output

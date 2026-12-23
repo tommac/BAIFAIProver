@@ -8,17 +8,15 @@ Start at the repository root. Use new output paths for each attempt. The [four-p
 | --- | --- |
 | Read the book | A current browser with JavaScript and `DecompressionStream` for gzip. Download the HTML and open it locally. |
 | Translate a source file | Python 3.9+ with its standard library. Use `python3 -B tools/explain.py`. |
-| Record and replay | Rust and Cargo, a native linker and Make. For compressed traces and the test suite install the `zstd` command. |
-| Run tests | Also install Git, rustfmt and Clippy. Git fixture tests create disposable repositories. |
+| Record and replay | A C11 compiler (`clang`) and Make (zero Rust or Cargo). For compressed traces and the test suite install the `zstd` command. |
+| Run tests | Also install Git and Python 3.9+. Git fixture tests create disposable repositories. |
 | Check Lean | Use [elan](https://github.com/leanprover/elan) and the version in [lean-toolchain](../formal/lean-toolchain). The proof library has no external Lake packages. |
 | Export and replay proofs | `lake env` must find `leanexport`, `leanchecker` and `lean4lean` in the pinned environment. |
 | Generate a PDF | Install ReportLab in the Python environment on `PATH`. The supplied book, text editions and proof replay do not require it. |
 
-The recorded environment used macOS on Apple silicon, Python 3.9.6, Rust and Cargo 1.84.1, zstd 1.5.7 and Lean 4.37.1. The PDF was generated with ReportLab 4.4.10. Tool installation and cache population can require a network connection. The Makefile invokes Cargo with `--locked --offline`.
+The recorded environment used macOS on Apple silicon, Apple `clang` (C11), Python 3.9.6, zstd 1.5.7 and Lean 4.37.1. The PDF was generated with ReportLab 4.4.10. The Makefile builds the pure-BAIFAI (`prover/prover.bfc`) and freestanding C11 (`prover/shim.c`) recorder completely offline.
 
 ```sh
-rustup component add rustfmt clippy
-cargo fetch --locked
 elan toolchain install "$(cat formal/lean-toolchain)"
 (cd formal && lake env lean --version && lake env which leanexport leanchecker lean4lean)
 make build

@@ -1,0 +1,17 @@
+{
+  "schema": "baifai.evolution_feedback.v1",
+  "signed": false,
+  "project": "BAIFAIProver-zero-rust",
+  "compiler_sha256": "4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0",
+  "prover_module_sha256": "28131a5a5713916c877040f2c70dbe7c42db6c73c70b80f38ef247fee862ab6b",
+  "prover_program_id": "555340fbf8a4c7ef52bb003b91e587a82c253f93b50343a63b3a26fd4f967719",
+  "recommendations": [
+    {
+      "id": "BFC-WHILE-DEC-EXPR",
+      "status": "proposed_unsigned",
+      "observation": "While writing the 149-node pure BAIFAI binary decoder and SHA-256 core in prover/prover.bfc, sequential cursor loops (such as decoding N blocks/nodes/instructions while threading (pos, state, rope)) could not use `(fold (range 0 n) ...)` without materializing an O(n) `[I]` range list in the bump arena, and built-in `(i64_to_str x)` synthesized `(fold (range 0 19) ...)` allocating a 19-element list on every integer conversion (4.5 KB/call across 22,000 listing integers = ~100 MB arena churn). Replacing `(i64_to_str x)` with a direct `@itoa` reduced `json_and_arith` steps by 35.6% (3,610 -> 2,325 steps) and eliminated `__comb_range` allocations.",
+      "proposal": "1. Lower `(i64_to_str x)` in `compact.rs` directly to a 2-block `loop dec=...` CFG region slicing a 10-byte digit constant instead of `(fold (range 0 19) ...)`. 2. Add an expression-level bounded state loop `(loop_while ((s init) ...) cond ~ measure (step ...))` in `.bfc` that lowers directly to a `loop` CFG header block with `dec`, avoiding both `[I]` range allocation and helper-function tuple/parameter boilerplate.",
+      "acceptance_test": "1. Assemble a `.bfc` function formatting 10,000 integers via `i64_to_str` and lower via `baifai bindgen --targets c11`: verify `ktr_arena_used()` drops >10x (no `__comb_range` node emitted) and step count on `(-9223372036854775808, -1, 0, 9, 300, 9223372036854775807)` decreases by >=35% while outputs remain identical. 2. Compile a stateful byte-cursor scanner with `loop_while` via `rebuilt.bf` (`--no-cache`), verify `FLAG_TOTAL_PROVEN` passes with 0 `diverge` effects and 0 `list_push` instructions."
+    }
+  ]
+}

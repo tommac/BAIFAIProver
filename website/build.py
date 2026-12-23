@@ -21,7 +21,7 @@ PAGES = [
      'bin.uleb128 300 AC 02 byte encoding steps'],
     ['Download and run BAIFAI and Prover', '/prover/#downloads',
      'Build the language or audit your first compiler recording.',
-     'Install latest source ZIP GitHub Rust Cargo Make Python macOS Linux BAIFAIProver'],
+     'Install latest source ZIP GitHub BAIFAI C11 clang Make Python macOS Linux BAIFAIProver'],
 ]
 RESOURCES = {
     'calculation.pdf':'evidence/Compiler-calculation.pdf',

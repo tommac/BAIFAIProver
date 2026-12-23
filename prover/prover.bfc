@@ -1,0 +1,1644 @@
+!bf2 baifaiprover
+
+; ============================================================================
+; BAIFAIProver Pure BAIFAI Core (62-opcode v2 IR, compiled by rebuilt.bf)
+;   1. String/Byte utilities, Rust Debug escaping, JSON escaping, 2-level Rope
+;   2. FIPS 180-4 SHA-256 compression, padding, and hex digest
+;   3. Independent BAIFAI v2 structural binary decoder & listing.txt generator
+;   4. Strict run.json / input / result.json parser, validator, & serializer
+;   5. Zero-allocation VM scalar arithmetic, budget, & termination semantics
+; ============================================================================
+
+type Rope = (* [[S]] [S])
+type Arg = (* I I)
+type Edge = (* I [Arg])
+type Ins = (* I I I I I Bytes [Arg])
+type Block = (* I I B B Arg B Arg [Ins] I I Arg [Edge] [I])
+type Region = (* B [Block] I)
+type Node = (* Bytes [I] B I [Bytes] Region Region Region Region I B)
+type Alias = (* S Bytes)
+type DecodedModule = (* I [S] [Bytes] [Node] [Alias] S)
+type RunConfig = (* I S S S I I B)
+type TypeDef = (* I [I])
+
+; ----------------------------------------------------------------------------
+; 1. Byte, String, Hex, Escaping, Unsigned u64 Decimal, & O(N log N) Rope
+; ----------------------------------------------------------------------------
+
+fn pos_rem(I I)->I:
+  (let ((d (w- $0 $1)))
+    (if (< d 0) 0 d))
+
+fn u8_at(Bytes I)->I:
+  (match (byte_at $0 $1) ((_) -1) ((v) v))
+
+fn byte_of(I)->Bytes:
+  (let ((lut b"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff")
+        (idx (band $0 255)))
+    (match (bytes_slice lut idx (w+ idx 1))
+      ((_) b"")
+      ((s) s)))
+
+fn hex_nibble(I)->S:
+  (let ((digits "0123456789abcdef")
+        (k (band $0 15)))
+    (match (str_slice digits k (w+ k 1))
+      ((_) "0")
+      ((s) s)))
+
+fn hex_byte(I)->S:
+  (str_concat (@hex_nibble (>>> $0 4)) (@hex_nibble $0))
+
+fn hex_range(Bytes I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (@hex_byte (@u8_at $0 $1))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@hex_range $0 $1 mid) (@hex_range $0 mid $2)))))
+
+fn bytes_to_hex(Bytes)->S:
+  (@hex_range $0 0 (bytes_len $0))
+
+fn u32_to_hex8(I)->S:
+  (str_concat
+    (str_concat (@hex_byte (>>> $0 24)) (@hex_byte (>>> $0 16)))
+    (str_concat (@hex_byte (>>> $0 8)) (@hex_byte $0)))
+
+fn hex_no_pad(I)->S ~ (band $0 0x7fffffff):
+  (let ((v (band $0 0x7fffffff)))
+    (if (< v 16)
+      (@hex_nibble v)
+      (str_concat (@hex_no_pad (>>> v 4)) (@hex_nibble v))))
+
+fn digit_str(I)->S:
+  (case $0
+    (0 "0") (1 "1") (2 "2") (3 "3") (4 "4")
+    (5 "5") (6 "6") (7 "7") (8 "8") (_ "9"))
+
+fn pos_itoa(I)->S ~ (if (< $0 0) 0 $0):
+  (if (< $0 10)
+    (@digit_str $0)
+    (str_concat (@pos_itoa (sdiv_or $0 10 0)) (@digit_str (smod_or $0 10 0))))
+
+fn itoa(I)->S:
+  (if (& (>= $0 0) (< $0 10))
+    (@digit_str $0)
+    (if (== $0 -9223372036854775808)
+      "-9223372036854775808"
+      (if (< $0 0)
+        (str_concat "-" (@pos_itoa (w- 0 $0)))
+        (@pos_itoa $0))))
+
+fn u64_to_str(I)->S:
+  (if (>= $0 0)
+    (@itoa $0)
+    (let ((half (>>> $0 1))
+          (rbit (band $0 1))
+          (qh (sdiv_or half 10 0))
+          (rh (smod_or half 10 0))
+          (r2 (w+ (w* 2 rh) rbit))
+          (q (w+ (w* 2 qh) (sdiv_or r2 10 0)))
+          (d (smod_or r2 10 0)))
+      (str_concat (@itoa q) (@digit_str d))))
+
+fn bytes_cmp_at(Bytes Bytes I I)->I ~ (@pos_rem $3 $2):
+  (if (>= $2 $3) 0
+    (let ((ca (@u8_at $0 $2))
+          (cb (@u8_at $1 $2)))
+      (if (< ca cb) -1
+        (if (> ca cb) 1
+          (@bytes_cmp_at $0 $1 (w+ $2 1) $3)))))
+
+fn bytes_lt(Bytes Bytes)->B:
+  (let ((la (bytes_len $0))
+        (lb (bytes_len $1))
+        (mn (if (< la lb) la lb))
+        (c (@bytes_cmp_at $0 $1 0 mn)))
+    (if (!= c 0) (< c 0) (< la lb)))
+
+fn str_lt(S S)->B:
+  (@bytes_lt (str_to_bytes $0) (str_to_bytes $1))
+
+; 2-level chunked string rope: O(1) push up to 64 items per leaf, O(N log N) join
+fn rope_empty()->Rope:
+  (tup (list_new [S]) (list_new S))
+
+fn join_str_list([S] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (get_or $0 $1 "")
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@join_str_list $0 $1 mid) (@join_str_list $0 mid $2)))))
+
+fn join_chunks([[S]] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (let ((ch (get_or $0 $1 (list_new S))))
+        (@join_str_list ch 0 (list_len ch)))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@join_chunks $0 $1 mid) (@join_chunks $0 mid $2)))))
+
+fn rope_push(Rope S)->Rope:
+  (let ((chunks (.0 $0))
+        (tail (list_push (.1 $0) $1)))
+    (if (>= (list_len tail) 64)
+      (tup (list_push chunks tail) (list_new S))
+      (tup chunks tail)))
+
+fn rope_finish(Rope)->S:
+  (let ((chunks (.0 $0))
+        (tail (.1 $0))
+        (a (@join_chunks chunks 0 (list_len chunks)))
+        (b (@join_str_list tail 0 (list_len tail))))
+    (str_concat a b))
+
+fn is_plain_ascii(Bytes I I)->B ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) true
+    (let ((c (@u8_at $0 $1)))
+      (if (& (>= c 32) (<= c 126) (!= c 34) (!= c 92))
+        (@is_plain_ascii $0 (w+ $1 1) $2)
+        false)))
+
+fn utf8_char_at(Bytes I)->(* I I):
+  (let ((b0 (@u8_at $0 $1)))
+    (if (< b0 128)
+      (tup b0 1)
+      (if (< b0 224)
+        (let ((b1 (band (@u8_at $0 (w+ $1 1)) 63)))
+          (tup (bor (<< (band b0 31) 6) b1) 2))
+        (if (< b0 240)
+          (let ((b1 (band (@u8_at $0 (w+ $1 1)) 63))
+                (b2 (band (@u8_at $0 (w+ $1 2)) 63)))
+            (tup (bor (<< (band b0 15) 12) (bor (<< b1 6) b2)) 3))
+          (let ((b1 (band (@u8_at $0 (w+ $1 1)) 63))
+                (b2 (band (@u8_at $0 (w+ $1 2)) 63))
+                (b3 (band (@u8_at $0 (w+ $1 3)) 63)))
+            (tup (bor (<< (band b0 7) 18) (bor (<< b1 12) (bor (<< b2 6) b3))) 4))))))
+
+fn rust_escape_loop(S Bytes I I Rope)->Rope ~ (@pos_rem $3 $2):
+  (if (>= $2 $3) $4
+    (let ((cw (@utf8_char_at $1 $2))
+          (cp (.0 cw))
+          (w (if (< (.1 cw) 1) 1 (.1 cw)))
+          (next (w+ $2 w))
+          (piece
+            (case cp
+              (0 "\\0")
+              (9 "\\t")
+              (10 "\\n")
+              (13 "\\r")
+              (34 "\\\"")
+              (92 "\\\\")
+              (_ (if (& (>= cp 32) (<= cp 126))
+                   (match (str_slice $0 $2 next) ((_) "") ((sub) sub))
+                   (if (| (< cp 32) (== cp 127) (& (>= cp 128) (<= cp 159)))
+                     (str_concat "\\u{" (str_concat (@hex_no_pad cp) "}"))
+                     (match (str_slice $0 $2 next) ((_) "") ((sub) sub))))))))
+      (@rust_escape_loop $0 $1 next $3 (@rope_push $4 piece))))
+
+fn rust_debug_str(S)->S:
+  (let ((bs (str_to_bytes $0))
+        (n (bytes_len bs)))
+    (if (@is_plain_ascii bs 0 n)
+      (str_concat "\"" (str_concat $0 "\""))
+      (let ((r0 (@rope_push (@rope_empty) "\""))
+            (r1 (@rust_escape_loop $0 bs 0 n r0))
+            (r2 (@rope_push r1 "\"")))
+        (@rope_finish r2))))
+
+fn json_escape_loop(S Bytes I I Rope)->Rope ~ (@pos_rem $3 $2):
+  (if (>= $2 $3) $4
+    (let ((b (@u8_at $1 $2)))
+      (if (< b 128)
+        (let ((piece
+                (case b
+                  (8 "\\b")
+                  (9 "\\t")
+                  (10 "\\n")
+                  (12 "\\f")
+                  (13 "\\r")
+                  (34 "\\\"")
+                  (92 "\\\\")
+                  (_ (if (< b 32)
+                       (str_concat "\\u00" (@hex_byte b))
+                       (match (str_slice $0 $2 (w+ $2 1)) ((_) "") ((sub) sub)))))))
+          (@json_escape_loop $0 $1 (w+ $2 1) $3 (@rope_push $4 piece)))
+        (let ((cw (@utf8_char_at $1 $2))
+              (w (if (< (.1 cw) 1) 1 (.1 cw)))
+              (next (w+ $2 w))
+              (piece (match (str_slice $0 $2 next) ((_) "") ((sub) sub))))
+          (@json_escape_loop $0 $1 next $3 (@rope_push $4 piece))))))
+
+fn json_quote_str(S)->S:
+  (let ((bs (str_to_bytes $0))
+        (n (bytes_len bs)))
+    (if (@is_plain_ascii bs 0 n)
+      (str_concat "\"" (str_concat $0 "\""))
+      (let ((r0 (@rope_push (@rope_empty) "\""))
+            (r1 (@json_escape_loop $0 bs 0 n r0))
+            (r2 (@rope_push r1 "\"")))
+        (@rope_finish r2))))
+
+; ----------------------------------------------------------------------------
+; 2. Pure FIPS 180-4 SHA-256 (packed 2x32-bit state words in 64-bit I)
+; ----------------------------------------------------------------------------
+
+fn u32add(I I)->I:(band (w+ $0 $1) 0xffffffff)
+fn pack2u32(I I)->I:(bor (<< (band $0 0xffffffff) 32) (band $1 0xffffffff))
+fn hi32(I)->I:(band (>>> $0 32) 0xffffffff)
+fn lo32(I)->I:(band $0 0xffffffff)
+
+fn rotr32(I I)->I:
+  (let ((x (band $0 0xffffffff)))
+    (band (bor (>>> x $1) (<< x (w- 32 $1))) 0xffffffff))
+
+fn bsig0(I)->I:(bxor (@rotr32 $0 2) (bxor (@rotr32 $0 13) (@rotr32 $0 22)))
+fn bsig1(I)->I:(bxor (@rotr32 $0 6) (bxor (@rotr32 $0 11) (@rotr32 $0 25)))
+fn ssig0(I)->I:(bxor (@rotr32 $0 7) (bxor (@rotr32 $0 18) (>>> (band $0 0xffffffff) 3)))
+fn ssig1(I)->I:(bxor (@rotr32 $0 17) (bxor (@rotr32 $0 19) (>>> (band $0 0xffffffff) 10)))
+fn ch32(I I I)->I:(bxor (band $0 $1) (band (bxor $0 0xffffffff) $2))
+fn maj32(I I I)->I:(bxor (band $0 $1) (bxor (band $0 $2) (band $1 $2)))
+
+fn sha256_k(I)->I:
+  (case $0
+    (0 0x428a2f98) (1 0x71374491) (2 0xb5c0fbcf) (3 0xe9b5dba5)
+    (4 0x3956c25b) (5 0x59f111f1) (6 0x923f82a4) (7 0xab1c5ed5)
+    (8 0xd807aa98) (9 0x12835b01) (10 0x243185be) (11 0x550c7dc3)
+    (12 0x72be5d74) (13 0x80deb1fe) (14 0x9bdc06a7) (15 0xc19bf174)
+    (16 0xe49b69c1) (17 0xefbe4786) (18 0x0fc19dc6) (19 0x240ca1cc)
+    (20 0x2de92c6f) (21 0x4a7484aa) (22 0x5cb0a9dc) (23 0x76f988da)
+    (24 0x983e5152) (25 0xa831c66d) (26 0xb00327c8) (27 0xbf597fc7)
+    (28 0xc6e00bf3) (29 0xd5a79147) (30 0x06ca6351) (31 0x14292967)
+    (32 0x27b70a85) (33 0x2e1b2138) (34 0x4d2c6dfc) (35 0x53380d13)
+    (36 0x650a7354) (37 0x766a0abb) (38 0x81c2c92e) (39 0x92722c85)
+    (40 0xa2bfe8a1) (41 0xa81a664b) (42 0xc24b8b70) (43 0xc76c51a3)
+    (44 0xd192e819) (45 0xd6990624) (46 0xf40e3585) (47 0x106aa070)
+    (48 0x19a4c116) (49 0x1e376c08) (50 0x2748774c) (51 0x34b0bcb5)
+    (52 0x391c0cb3) (53 0x4ed8aa4a) (54 0x5b9cca4f) (55 0x682e6ff3)
+    (56 0x748f82ee) (57 0x78a5636f) (58 0x84c87814) (59 0x8cc70208)
+    (60 0x90befffa) (61 0xa4506ceb) (62 0xbef9a3f7) (63 0xc67178f2)
+    (_ 0))
+
+fn sha256_init()->(* I I I I):
+  (tup
+    (@pack2u32 0x6a09e667 0xbb67ae85)
+    (@pack2u32 0x3c6ef372 0xa54ff53a)
+    (@pack2u32 0x510e527f 0x9b05688c)
+    (@pack2u32 0x1f83d9ab 0x5be0cd19))
+
+fn sha256_expand([I] I)->[I] ~ (@pos_rem 64 $1):
+  (if (>= $1 64) $0
+    (let ((w15 (get_or $0 (w- $1 15) 0))
+          (w2  (get_or $0 (w- $1 2) 0))
+          (w16 (get_or $0 (w- $1 16) 0))
+          (w7  (get_or $0 (w- $1 7) 0))
+          (wi  (@u32add (@u32add (@ssig1 w2) w7) (@u32add (@ssig0 w15) w16))))
+      (@sha256_expand (list_push $0 wi) (w+ $1 1))))
+
+fn sha256_rounds([I] I I I I I)->(* I I I I) ~ (@pos_rem 64 $1):
+  (if (>= $1 64)
+    (tup $2 $3 $4 $5)
+    (let ((a (@hi32 $2)) (b (@lo32 $2))
+          (c (@hi32 $3)) (d (@lo32 $3))
+          (e (@hi32 $4)) (f (@lo32 $4))
+          (g (@hi32 $5)) (h (@lo32 $5))
+          (wi (get_or $0 $1 0))
+          (ki (@sha256_k $1))
+          (t1 (@u32add (@u32add h (@bsig1 e)) (@u32add (@ch32 e f g) (@u32add ki wi))))
+          (t2 (@u32add (@bsig0 a) (@maj32 a b c)))
+          (na (@u32add t1 t2))
+          (ne (@u32add d t1)))
+      (@sha256_rounds $0 (w+ $1 1)
+        (@pack2u32 na a)
+        (@pack2u32 b c)
+        (@pack2u32 ne e)
+        (@pack2u32 f g))))
+
+fn sha256_block(I I I I I I I I I I I I)->(* I I I I):
+  (let ((w0 (list I
+              (@hi32 $4) (@lo32 $4) (@hi32 $5) (@lo32 $5)
+              (@hi32 $6) (@lo32 $6) (@hi32 $7) (@lo32 $7)
+              (@hi32 $8) (@lo32 $8) (@hi32 $9) (@lo32 $9)
+              (@hi32 $10) (@lo32 $10) (@hi32 $11) (@lo32 $11)))
+        (w (@sha256_expand w0 16))
+        (r (@sha256_rounds w 0 $0 $1 $2 $3)))
+    (tup
+      (@pack2u32 (@u32add (@hi32 $0) (@hi32 (.0 r))) (@u32add (@lo32 $0) (@lo32 (.0 r))))
+      (@pack2u32 (@u32add (@hi32 $1) (@hi32 (.1 r))) (@u32add (@lo32 $1) (@lo32 (.1 r))))
+      (@pack2u32 (@u32add (@hi32 $2) (@hi32 (.2 r))) (@u32add (@lo32 $2) (@lo32 (.2 r))))
+      (@pack2u32 (@u32add (@hi32 $3) (@hi32 (.3 r))) (@u32add (@lo32 $3) (@lo32 (.3 r))))))
+
+fn u32_to_be4(I)->Bytes:
+  (bytes_concat
+    (bytes_concat (@byte_of (>>> $0 24)) (@byte_of (>>> $0 16)))
+    (bytes_concat (@byte_of (>>> $0 8)) (@byte_of $0)))
+
+fn sha256_state_to_bytes(I I I I)->Bytes:
+  (bytes_concat
+    (bytes_concat
+      (bytes_concat (@u32_to_be4 (@hi32 $0)) (@u32_to_be4 (@lo32 $0)))
+      (bytes_concat (@u32_to_be4 (@hi32 $1)) (@u32_to_be4 (@lo32 $1))))
+    (bytes_concat
+      (bytes_concat (@u32_to_be4 (@hi32 $2)) (@u32_to_be4 (@lo32 $2)))
+      (bytes_concat (@u32_to_be4 (@hi32 $3)) (@u32_to_be4 (@lo32 $3)))))
+
+fn sha256_state_to_hex(I I I I)->S:
+  (str_concat
+    (str_concat
+      (str_concat (@u32_to_hex8 (@hi32 $0)) (@u32_to_hex8 (@lo32 $0)))
+      (str_concat (@u32_to_hex8 (@hi32 $1)) (@u32_to_hex8 (@lo32 $1))))
+    (str_concat
+      (str_concat (@u32_to_hex8 (@hi32 $2)) (@u32_to_hex8 (@lo32 $2)))
+      (str_concat (@u32_to_hex8 (@hi32 $3)) (@u32_to_hex8 (@lo32 $3)))))
+
+fn sha256_pad_byte(Bytes I I I)->I:
+  (if (< $3 $1)
+    (@u8_at $0 $3)
+    (if (== $3 $1)
+      128
+      (if (< $3 (w- $2 8))
+        0
+        (let ((bit_len (<< $1 3))
+              (sh (<< (w- (w- $2 1) $3) 3)))
+          (band (>>> bit_len sh) 255)))))
+
+fn sha256_pad_u32(Bytes I I I)->I:
+  (bor
+    (bor (<< (@sha256_pad_byte $0 $1 $2 $3) 24)
+         (<< (@sha256_pad_byte $0 $1 $2 (w+ $3 1)) 16))
+    (bor (<< (@sha256_pad_byte $0 $1 $2 (w+ $3 2)) 8)
+         (@sha256_pad_byte $0 $1 $2 (w+ $3 3))))
+
+fn sha256_pad_pair(Bytes I I I)->I:
+  (@pack2u32 (@sha256_pad_u32 $0 $1 $2 $3) (@sha256_pad_u32 $0 $1 $2 (w+ $3 4)))
+
+fn sha256_loop(Bytes I I I (* I I I I))->(* I I I I) ~ (@pos_rem $2 $3):
+  (if (>= $3 $2) $4
+    (let ((nx (@sha256_block
+                (.0 $4) (.1 $4) (.2 $4) (.3 $4)
+                (@sha256_pad_pair $0 $1 $2 $3)
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 8))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 16))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 24))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 32))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 40))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 48))
+                (@sha256_pad_pair $0 $1 $2 (w+ $3 56)))))
+      (@sha256_loop $0 $1 $2 (w+ $3 64) nx)))
+
+fn sha256_run(Bytes)->(* I I I I):
+  (let ((n (bytes_len $0))
+        (rem (band (w+ n 9) 63))
+        (pad (if (== rem 0) 0 (w- 64 rem)))
+        (total (w+ (w+ n 9) pad)))
+    (@sha256_loop $0 n total 0 (@sha256_init)))
+
+fn sha256_bytes(Bytes)->Bytes:
+  (let ((st (@sha256_run $0)))
+    (@sha256_state_to_bytes (.0 st) (.1 st) (.2 st) (.3 st)))
+
+fn sha256_hex(Bytes)->S:
+  (let ((st (@sha256_run $0)))
+    (@sha256_state_to_hex (.0 st) (.1 st) (.2 st) (.3 st)))
+
+; ----------------------------------------------------------------------------
+; 3. Independent BAIFAI v2 Structural Binary Decoder & listing.txt Generator
+; ----------------------------------------------------------------------------
+
+fn op_name(I)->S:
+  (case $0
+    (1 "const_str") (2 "const_bytes") (3 "copy")
+    (16 "add") (17 "sub") (18 "mul") (19 "div") (20 "mod") (21 "neg")
+    (22 "wadd") (23 "wsub") (24 "wmul")
+    (25 "and_bits") (26 "or_bits") (27 "xor") (28 "shl") (29 "shr") (30 "ushr")
+    (32 "eq") (33 "ne") (34 "lt") (35 "le") (36 "gt") (37 "ge")
+    (38 "not") (39 "and") (40 "or") (41 "sel")
+    (48 "tup") (49 "proj") (50 "inj")
+    (64 "str_len") (65 "bytes_len") (66 "str_concat") (67 "bytes_concat")
+    (68 "str_slice") (69 "bytes_slice") (70 "byte_at")
+    (71 "str_to_bytes") (72 "bytes_to_str")
+    (80 "list_new") (81 "list_of") (82 "list_len") (83 "list_push")
+    (84 "list_get") (85 "list_set")
+    (86 "map_new") (87 "map_len") (88 "map_get") (89 "map_put")
+    (90 "map_del") (91 "map_keys")
+    (96 "call")
+    (112 "emit") (113 "clock") (114 "rand") (115 "fs_read") (116 "net")
+    (120 "assert") (127 "hole")
+    (_ "invalid"))
+
+fn region_name(I)->S:
+  (case $0 (0 "dec") (1 "pre") (2 "post") (_ "body"))
+
+fn term_name(I)->S:
+  (case $0 (0 "ret") (1 "jmp") (2 "br") (3 "match") (_ "trap"))
+
+fn take_slice(Bytes I I)->(+ S (* Bytes I)):
+  (if (< $2 0) (err "size overflow")
+    (let ((end (w+ $1 $2)))
+      (if (| (< end $1) (> end (bytes_len $0)))
+        (err (str_concat "truncated at " (@itoa $1)))
+        (match (bytes_slice $0 $1 end)
+          ((_) (err (str_concat "truncated at " (@itoa $1))))
+          ((sl) (ok (tup sl end)))))))
+
+fn take_u8(Bytes I)->(+ S (* I I)):
+  (if (>= $1 (bytes_len $0))
+    (err (str_concat "truncated at " (@itoa $1)))
+    (ok (tup (@u8_at $0 $1) (w+ $1 1))))
+
+fn take_word(Bytes I)->(+ S (* I I)):
+  (if (> (w+ $1 4) (bytes_len $0))
+    (err (str_concat "truncated at " (@itoa $1)))
+    (let ((b0 (@u8_at $0 $1))
+          (b1 (@u8_at $0 (w+ $1 1)))
+          (b2 (@u8_at $0 (w+ $1 2)))
+          (b3 (@u8_at $0 (w+ $1 3))))
+      (ok (tup (bor (bor b0 (<< b1 8)) (bor (<< b2 16) (<< b3 24))) (w+ $1 4)))))
+
+fn take_id(Bytes I)->(+ S (* Bytes I)):
+  (@take_slice $0 $1 32)
+
+fn take_bit(Bytes I)->(+ S (* B I)):
+  (let ((r (@take_u8 $0 $1)?))
+    (case (.0 r)
+      (0 (ok (tup false (.1 r))))
+      (1 (ok (tup true (.1 r))))
+      (_ (err "invalid presence bit"))))
+
+fn uleb_step(Bytes I I I)->(+ S (* I I)) ~ (@pos_rem 5 $2):
+  (if (>= $2 5)
+    (err "bad ULEB")
+    (let ((r (@take_u8 $0 $1)?)
+          (c (.0 r))
+          (np (.1 r)))
+      (if (& (== $2 4) (>= c 16))
+        (err "ULEB overflow")
+        (let ((na (bor $3 (<< (band c 127) (w* 7 $2)))))
+          (if (< c 128)
+            (if (& (> $2 0) (== c 0))
+              (err "nonminimal ULEB")
+              (ok (tup na np)))
+            (@uleb_step $0 np (w+ $2 1) na))))))
+
+fn take_uleb(Bytes I)->(+ S (* I I)):
+  (@uleb_step $0 $1 0 0)
+
+fn sleb_step(Bytes I I I)->(+ S (* I I)) ~ (@pos_rem 10 $2):
+  (if (>= $2 10)
+    (err "bad SLEB")
+    (let ((r (@take_u8 $0 $1)?)
+          (c (.0 r))
+          (np (.1 r)))
+      (if (== $2 9)
+        (if (>= c 128)
+          (err "bad SLEB")
+          (if (== c 0)
+            (ok (tup $3 np))
+            (if (== c 127)
+              (ok (tup (bor $3 (<< 1 63)) np))
+              (err "SLEB overflow"))))
+        (let ((sh (w* 7 $2))
+              (na (bor $3 (<< (band c 127) sh))))
+          (if (< c 128)
+            (if (!= (band c 64) 0)
+              (let ((ext (if (== $2 8)
+                           (bor na (<< 1 63))
+                           (w- na (<< 1 (w+ sh 7))))))
+                (ok (tup ext np)))
+              (ok (tup na np)))
+            (@sleb_step $0 np (w+ $2 1) na))))))
+
+fn take_sleb(Bytes I)->(+ S (* I I)):
+  (@sleb_step $0 $1 0 0)
+
+fn take_count(Bytes I)->(+ S (* I I)):
+  (let ((r (@take_uleb $0 $1)?)
+        (n (.0 r))
+        (np (.1 r)))
+    (if (& (<= n 1000000) (<= n (w- (bytes_len $0) np)))
+      (ok r)
+      (err "invalid count")))
+
+fn take_raw(Bytes I)->(+ S (* Bytes I)):
+  (let ((r (@take_uleb $0 $1)?))
+    (@take_slice $0 (.1 r) (.0 r)))
+
+fn take_index(Bytes I I)->(+ S (* I I)):
+  (let ((r (@take_uleb $0 $1)?))
+    (if (< (.0 r) $2)
+      (ok r)
+      (err "invalid pool index")))
+
+fn fmt_int_list_body([I] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (@itoa (get_or $0 $1 0))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@fmt_int_list_body $0 $1 mid)
+          (str_concat ", " (@fmt_int_list_body $0 mid $2))))))
+
+fn fmt_int_list([I])->S:
+  (let ((n (list_len $0)))
+    (if (== n 0) "[]"
+      (str_concat "[" (str_concat (@fmt_int_list_body $0 0 n) "]"))))
+
+fn fmt_scc_body([Bytes] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (str_concat "\"" (str_concat (@bytes_to_hex (get_or $0 $1 b"")) "\""))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@fmt_scc_body $0 $1 mid)
+          (str_concat ", " (@fmt_scc_body $0 mid $2))))))
+
+fn fmt_scc([Bytes])->S:
+  (let ((n (list_len $0)))
+    (if (== n 0) "[]"
+      (str_concat "[" (str_concat (@fmt_scc_body $0 0 n) "]"))))
+
+fn fmt_arg(Arg)->S:
+  (let ((k (.0 $0)) (v (.1 $0)))
+    (case k
+      (0 "Unit")
+      (1 "Bit(false)")
+      (2 "Bit(true)")
+      (3 (str_concat "Int(" (str_concat (@itoa v) ")")))
+      (4 (str_concat "Param(" (str_concat (@itoa v) ")")))
+      (5 "Result")
+      (6 (str_concat "Slot(" (str_concat (@itoa v) ")")))
+      (_ (str_concat "Reg(" (str_concat (@itoa v) ")")))))
+
+fn fmt_opt_arg(B Arg)->S:
+  (if $0 (str_concat "Some(" (str_concat (@fmt_arg $1) ")")) "None")
+
+fn fmt_args_body([Arg] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (@fmt_arg (get_or $0 $1 (tup 0 0)))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@fmt_args_body $0 $1 mid)
+          (str_concat ", " (@fmt_args_body $0 mid $2))))))
+
+fn fmt_args([Arg])->S:
+  (let ((n (list_len $0)))
+    (if (== n 0) "[]"
+      (str_concat "[" (str_concat (@fmt_args_body $0 0 n) "]"))))
+
+fn fmt_edge(Edge)->S:
+  (str_concat "Edge { to: "
+    (str_concat (@itoa (.0 $0))
+      (str_concat ", args: "
+        (str_concat (@fmt_args (.1 $0)) " }"))))
+
+fn fmt_edges_body([Edge] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (@fmt_edge (get_or $0 $1 (tup 0 (list_new Arg))))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@fmt_edges_body $0 $1 mid)
+          (str_concat ", " (@fmt_edges_body $0 mid $2))))))
+
+fn fmt_edges([Edge])->S:
+  (let ((n (list_len $0)))
+    (if (== n 0) "[]"
+      (str_concat "[" (str_concat (@fmt_edges_body $0 0 n) "]"))))
+
+fn take_arg(Bytes I)->(+ S (* Arg I)):
+  (let ((r (@take_u8 $0 $1)?)
+        (tag (.0 r))
+        (np (.1 r)))
+    (case tag
+      (0 (ok (tup (tup 0 0) np)))
+      (1 (ok (tup (tup 1 0) np)))
+      (2 (ok (tup (tup 2 0) np)))
+      (3 (let ((sr (@take_sleb $0 np)?)) (ok (tup (tup 3 (.0 sr)) (.1 sr)))))
+      (4 (let ((ur (@take_uleb $0 np)?)) (ok (tup (tup 4 (.0 ur)) (.1 ur)))))
+      (5 (ok (tup (tup 5 0) np)))
+      (6 (let ((ur (@take_uleb $0 np)?)) (ok (tup (tup 6 (.0 ur)) (.1 ur)))))
+      (7 (let ((ur (@take_uleb $0 np)?)) (ok (tup (tup 7 (.0 ur)) (.1 ur)))))
+      (_ (err "invalid operand"))))
+
+fn take_n_args(Bytes I I [Arg])->(+ S (* [Arg] I)) ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok (tup $3 $1))
+    (let ((ar (@take_arg $0 $1)?))
+      (@take_n_args $0 (.1 ar) (w- $2 1) (list_push $3 (.0 ar)))))
+
+fn take_args_vec(Bytes I)->(+ S (* [Arg] I)):
+  (let ((cr (@take_count $0 $1)?))
+    (@take_n_args $0 (.1 cr) (.0 cr) (list_new Arg)))
+
+fn take_edge(Bytes I)->(+ S (* Edge I)):
+  (let ((tr (@take_uleb $0 $1)?)
+        (ar (@take_args_vec $0 (.1 tr))?))
+    (ok (tup (tup (.0 tr) (.0 ar)) (.1 ar))))
+
+fn take_n_edges(Bytes I I [Edge])->(+ S (* [Edge] I)) ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok (tup $3 $1))
+    (let ((er (@take_edge $0 $1)?))
+      (@take_n_edges $0 (.1 er) (w- $2 1) (list_push $3 (.0 er)))))
+
+fn take_n_types(Bytes I I I [I])->(+ S (* [I] I)) ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok (tup $4 $1))
+    (let ((tr (@take_index $0 $1 $3)?))
+      (@take_n_types $0 (.1 tr) (w- $2 1) $3 (list_push $4 (.0 tr)))))
+
+fn skip_n_types(Bytes I I I)->R<S,I> ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok $1)
+    (let ((tr (@take_index $0 $1 $3)?))
+      (@skip_n_types $0 (.1 tr) (w- $2 1) $3)))
+
+fn take_n_ids(Bytes I I [Bytes])->(+ S (* [Bytes] I)) ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok (tup $3 $1))
+    (let ((ir (@take_id $0 $1)?))
+      (@take_n_ids $0 (.1 ir) (w- $2 1) (list_push $3 (.0 ir)))))
+
+fn fixed_ins_arity(I)->I:
+  (case $0
+    ((113 114) 0)
+    ((3 21 38 64 65 71 72 82 87 91 112 115 120) 1)
+    ((16 17 18 19 20 22 23 24 25 26 27 28 29 30 32 33 34 35 36 37 39 40 66 67 70 83 84 88 90 116) 2)
+    ((41 68 69 85 89) 3)
+    (_ -1))
+
+fn decode_call_target(Bytes I I)->(+ S (* I Bytes I)):
+  (case $2
+    (0 (let ((idr (@take_id $0 $1)?))
+         (ok (tup 0 (.0 idr) (.1 idr)))))
+    (1 (ok (tup 0 b"" $1)))
+    (2 (let ((yr (@take_uleb $0 $1)?))
+         (ok (tup (.0 yr) b"" (.1 yr)))))
+    (_ (err "invalid call")))
+
+fn decode_special_ins(Bytes I I I I I I)->(+ S (* I I Bytes [Arg] I)):
+  (case $2
+    (1 (let ((xr (@take_index $0 $1 $5)?))
+         (ok (tup (.0 xr) 0 b"" (list_new Arg) (.1 xr)))))
+    (2 (let ((xr (@take_index $0 $1 $6)?))
+         (ok (tup (.0 xr) 0 b"" (list_new Arg) (.1 xr)))))
+    (48 (let ((ar (@take_args_vec $0 $1)?))
+          (ok (tup 0 0 b"" (.0 ar) (.1 ar)))))
+    (49 (let ((xr (@take_uleb $0 $1)?)
+              (ar (@take_n_args $0 (.1 xr) 1 (list_new Arg))?))
+          (ok (tup (.0 xr) 0 b"" (.0 ar) (.1 ar)))))
+    (50 (let ((xr (@take_uleb $0 $1)?)
+              (yr (@take_index $0 (.1 xr) $4)?)
+              (ar (@take_n_args $0 (.1 yr) 1 (list_new Arg))?))
+          (ok (tup (.0 xr) (.0 yr) b"" (.0 ar) (.1 ar)))))
+    (80 (let ((xr (@take_index $0 $1 $4)?))
+          (ok (tup (.0 xr) 0 b"" (list_new Arg) (.1 xr)))))
+    (81 (let ((xr (@take_index $0 $1 $4)?)
+              (ar (@take_args_vec $0 (.1 xr))?))
+          (ok (tup (.0 xr) 0 b"" (.0 ar) (.1 ar)))))
+    (86 (let ((xr (@take_index $0 $1 $4)?)
+              (yr (@take_index $0 (.1 xr) $4)?))
+          (ok (tup (.0 xr) (.0 yr) b"" (list_new Arg) (.1 yr)))))
+    (96 (let ((kr (@take_u8 $0 $1)?)
+              (kx (.0 kr))
+              (tr (@decode_call_target $0 (.1 kr) kx)?)
+              (ar (@take_args_vec $0 (.2 tr))?))
+          (ok (tup kx (.0 tr) (.1 tr) (.0 ar) (.1 ar)))))
+    (127 (let ((xr (@take_uleb $0 $1)?)
+               (yr (@take_index $0 (.1 xr) $4)?)
+               (ar (@take_args_vec $0 (.1 yr))?))
+           (ok (tup (.0 xr) (.0 yr) b"" (.0 ar) (.1 ar)))))
+    (_ (err (str_concat "unknown opcode "
+              (str_concat (@itoa $2)
+                (str_concat " at " (@itoa $3)))))))
+
+fn decode_ins(Bytes I I I I Rope)->(+ S (* Ins I Rope B)):
+  (let ((pc $1)
+        (dr (@take_uleb $0 $1)?)
+        (dst (.0 dr))
+        (cr (@take_u8 $0 (.1 dr))?)
+        (code (.0 cr))
+        (p0 (.1 cr))
+        (fa (@fixed_ins_arity code))
+        (spec (if (>= fa 0)
+                (let ((ar (@take_n_args $0 p0 fa (list_new Arg))?))
+                  (tup 0 0 b"" (.0 ar) (.1 ar)))
+                (@decode_special_ins $0 p0 code pc $2 $3 $4)?))
+        (x (.0 spec))
+        (y (.1 spec))
+        (key (.2 spec))
+        (args (.3 spec))
+        (np (.4 spec))
+        (khex (if (== (bytes_len key) 32) (@bytes_to_hex key) ""))
+        (line (str_concat "  "
+                (str_concat (@itoa pc)
+                  (str_concat " %"
+                    (str_concat (@itoa dst)
+                      (str_concat " "
+                        (str_concat (@op_name code)
+                          (str_concat " x="
+                            (str_concat (@itoa x)
+                              (str_concat " y="
+                                (str_concat (@itoa y)
+                                  (str_concat " "
+                                    (str_concat khex
+                                      (str_concat " "
+                                        (str_concat (@fmt_args args) "\n"))))))))))))))))
+    (ok (tup (tup pc dst code x y key args) np (@rope_push $5 line) (== code 127))))
+
+fn decode_ops_loop(Bytes I I I I I [Ins] {I B} I Rope B)->(+ S (* [Ins] {I B} I I Rope B)) ~ (@pos_rem $2 0):
+  (if (<= $2 0)
+    (ok (tup $6 $7 $8 $1 $9 $10))
+    (let ((ir (@decode_ins $0 $1 $3 $4 $5 $9)?)
+          (ins (.0 ir))
+          (np (.1 ir))
+          (nrope (.2 ir))
+          (ish (.3 ir))
+          (dst (.1 ins)))
+      (if (get_or $7 dst false)
+        (err "repeated register")
+        (let ((ndefs (map_put $7 dst true))
+              (nmax (if (> dst $8) dst $8)))
+          (@decode_ops_loop $0 np (w- $2 1) $3 $4 $5
+            (list_push $6 ins) ndefs nmax nrope (| $10 ish))))))
+
+fn decode_term_spec(Bytes I I I)->(+ S (* Arg I I)):
+  (case $2
+    (0 (let ((ar (@take_arg $0 $1)?))
+         (ok (tup (.0 ar) 0 (.1 ar)))))
+    (1 (ok (tup (tup 0 0) 1 $1)))
+    (2 (let ((ar (@take_arg $0 $1)?))
+         (ok (tup (.0 ar) 2 (.1 ar)))))
+    (3 (let ((ar (@take_arg $0 $1)?)
+             (kr (@take_count $0 (.1 ar))?))
+         (ok (tup (.0 ar) (.0 kr) (.1 kr)))))
+    (4 (let ((sr (@take_index $0 $1 $3)?))
+         (ok (tup (tup 3 (.0 sr)) 0 (.1 sr)))))
+    (_ (err "invalid terminator")))
+
+fn decode_blocks_loop(Bytes I I I S I I I [Block] {I B} I Rope B I)->(+ S (* [Block] {I B} I I Rope B I)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $8 $9 $10 $1 $11 $12 $13))
+    (let ((bpc $1)
+          (ar (@take_count $0 $1)?)
+          (arity (.0 ar))
+          (p1 (@skip_n_types $0 (.1 ar) arity $5)?)
+          (fr (@take_u8 $0 p1)?)
+          (flags (.0 fr))
+          (p2 (.1 fr)))
+      (if (>= flags 8)
+        (err "bad block flags")
+        (let ((has_inv (!= (band flags 2) 0))
+              (inv_r (if has_inv (@take_arg $0 p2)? (tup (tup 0 0) p2)))
+              (inv (.0 inv_r))
+              (p3 (.1 inv_r))
+              (has_dec (!= (band flags 4) 0))
+              (dec_r (if has_dec (@take_arg $0 p3)? (tup (tup 0 0) p3)))
+              (bdec (.0 dec_r))
+              (p4 (.1 dec_r))
+              (hdr_line
+                (str_concat " "
+                  (str_concat (@itoa bpc)
+                    (str_concat " "
+                      (str_concat $4
+                        (str_concat " B"
+                          (str_concat (@itoa $2)
+                            (str_concat " slots="
+                              (str_concat (@itoa arity)
+                                (str_concat " flags="
+                                  (str_concat (@itoa flags)
+                                    (str_concat " inv="
+                                      (str_concat (@fmt_opt_arg has_inv inv)
+                                        (str_concat " dec="
+                                          (str_concat (@fmt_opt_arg has_dec bdec) "\n")))))))))))))))
+              (rope1 (@rope_push $11 hdr_line))
+              (ocr (@take_count $0 p4)?)
+              (opr (@decode_ops_loop $0 (.1 ocr) (.0 ocr) $5 $6 $7 (list_new Ins) $9 $10 rope1 $12)?)
+              (ops (.0 opr))
+              (ndefs (.1 opr))
+              (nmax (.2 opr))
+              (end_pc (.3 opr))
+              (rope2 (.4 opr))
+              (nholes (.5 opr))
+              (tr (@take_u8 $0 end_pc)?)
+              (term (.0 tr))
+              (tspec (@decode_term_spec $0 (.1 tr) term $6)?)
+              (targ (.0 tspec))
+              (edge_cnt (.1 tspec))
+              (er (@take_n_edges $0 (.2 tspec) edge_cnt (list_new Edge))?)
+              (edges (.0 er))
+              (p_end (.1 er))
+              (tline
+                (str_concat "  "
+                  (str_concat (@itoa end_pc)
+                    (str_concat " "
+                      (str_concat (@term_name term)
+                        (str_concat " "
+                          (str_concat (@fmt_arg targ)
+                            (str_concat " "
+                              (str_concat (@fmt_edges edges) "\n")))))))))
+              (rope3 (@rope_push rope2 tline))
+              (blk (tup bpc arity (!= (band flags 1) 0) has_inv inv has_dec bdec ops end_pc term targ edges (list_new I))))
+          (@decode_blocks_loop $0 p_end (w+ $2 1) $3 $4 $5 $6 $7
+            (list_push $8 blk) ndefs nmax rope3 nholes (w+ $13 edge_cnt))))))
+
+fn default_block()->Block:
+  (tup 0 0 false false (tup 0 0) false (tup 0 0) (list_new Ins) 0 0 (tup 0 0) (list_new Edge) (list_new I))
+
+fn check_block_edges([Block] I I [Edge] I I)->R<S,U> ~ (@pos_rem $5 $4):
+  (if (>= $4 $5)
+    (ok ())
+    (let ((e (get_or $3 $4 (tup 0 (list_new Arg))))
+          (to (.0 e))
+          (eargs (list_len (.1 e))))
+      (if (>= to $1)
+        (err "unknown block")
+        (let ((dst_blk (get_or $0 to (@default_block)))
+              (extra (if (== $2 3) 1 0)))
+          (if (!= (.1 dst_blk) (w+ eargs extra))
+            (err "edge arguments")
+            (@check_block_edges $0 $1 $2 $3 (w+ $4 1) $5))))))
+
+fn check_all_edges([Block] I I)->R<S,U> ~ (@pos_rem $2 $1):
+  (if (>= $1 $2)
+    (ok ())
+    (let ((b (get_or $0 $1 (@default_block)))
+          (edges (.11 b))
+          (_ (@check_block_edges $0 $2 (.9 b) edges 0 (list_len edges))?))
+      (@check_all_edges $0 (w+ $1 1) $2)))
+
+; Dominator reachability for loop headers: reachable from B0 when H is removed
+fn push_edge_targets([Edge] I I [I])->[I] ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) $3
+    (let ((e (get_or $0 $1 (tup 0 (list_new Arg)))))
+      (@push_edge_targets $0 (w+ $1 1) $2 (list_push $3 (.0 e)))))
+
+fn pop_work([I] I)->[I]:
+  (if (<= $1 0) (list_new I)
+    (@slice_int_list $0 0 (w- $1 1) (list_new I)))
+
+fn slice_int_list([I] I I [I])->[I] ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) $3
+    (@slice_int_list $0 (w+ $1 1) $2 (list_push $3 (get_or $0 $1 0))))
+
+fn dfs_without_h([Block] I [I] {I B} I)->{I B} ~ (@pos_rem $4 0):
+  (if (<= $4 0) $3
+    (let ((wlen (list_len $2)))
+      (if (== wlen 0) $3
+        (let ((k (get_or $2 (w- wlen 1) 0))
+              (rest (@pop_work $2 wlen)))
+          (if (& (!= k $1) (! (get_or $3 k false)))
+            (let ((nseen (map_put $3 k true))
+                  (edges (.11 (get_or $0 k (@default_block))))
+                  (nwork (@push_edge_targets edges 0 (list_len edges) rest)))
+              (@dfs_without_h $0 $1 nwork nseen (w- $4 1)))
+            (@dfs_without_h $0 $1 rest $3 (w- $4 1)))))))
+
+fn edges_have_target([Edge] I I I)->B ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) false
+    (if (== (.0 (get_or $0 $1 (tup 0 (list_new Arg)))) $3)
+      true
+      (@edges_have_target $0 (w+ $1 1) $2 $3)))
+
+fn collect_back_preds([Block] I I I {I B} [I])->[I] ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) $5
+    (if (! (get_or $4 $1 false))
+      (let ((edges (.11 (get_or $0 $1 (@default_block)))))
+        (if (@edges_have_target edges 0 (list_len edges) $3)
+          (@collect_back_preds $0 (w+ $1 1) $2 $3 $4 (list_push $5 $1))
+          (@collect_back_preds $0 (w+ $1 1) $2 $3 $4 $5)))
+      (@collect_back_preds $0 (w+ $1 1) $2 $3 $4 $5)))
+
+fn populate_headers([Block] I I I [Block])->[Block] ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) $4
+    (let ((b (get_or $0 $1 (@default_block))))
+      (if (! (.2 b))
+        (@populate_headers $0 (w+ $1 1) $2 $3 (list_push $4 b))
+        (let ((seen (@dfs_without_h $0 $1 (list I 0) (map_new I B) $3))
+              (back (@collect_back_preds $0 0 $2 $1 seen (list_new I)))
+              (nb (tup (.0 b) (.1 b) (.2 b) (.3 b) (.4 b) (.5 b) (.6 b) (.7 b) (.8 b) (.9 b) (.10 b) (.11 b) back)))
+          (@populate_headers $0 (w+ $1 1) $2 $3 (list_push $4 nb))))))
+
+fn decode_region(Bytes I S I I I Rope B)->(+ S (* Region I Rope B)):
+  (let ((br (@take_bit $0 $1)?))
+    (if (! (.0 br))
+      (ok (tup (tup false (list_new Block) 0) (.1 br) $6 $7))
+      (let ((cr (@take_count $0 (.1 br))?)
+            (n (.0 cr)))
+        (if (<= n 0)
+          (err "empty region")
+          (let ((rr (@decode_blocks_loop $0 (.1 cr) 0 n $2 $3 $4 $5 (list_new Block) (map_new I B) -1 $6 $7 0)?)
+                (blks (.0 rr))
+                (defs (.1 rr))
+                (max_reg (.2 rr))
+                (np (.3 rr))
+                (nrope (.4 rr))
+                (nholes (.5 rr))
+                (tot_edges (.6 rr))
+                (nregs (map_len defs)))
+            (if (!= nregs (if (== nregs 0) 0 (w+ max_reg 1)))
+              (err "non-dense register IDs")
+              (let ((_ (@check_all_edges blks 0 n)?)
+                    (fuel (w+ (w+ (w* tot_edges 2) n) 4))
+                    (final_blks (@populate_headers blks 0 n fuel (list_new Block))))
+                (ok (tup (tup true final_blks nregs) np nrope nholes)))))))))
+
+fn decode_type_arity(Bytes I I)->(+ S (* I I)):
+  (if (& (>= $2 0) (<= $2 4))
+    (ok (tup 0 $1))
+    (if (| (== $2 16) (== $2 17))
+      (let ((cr (@take_count $0 $1)?)
+            (k (.0 cr)))
+        (if (& (>= k (w- $2 15)) (<= k 255))
+          (ok cr)
+          (err "type arity")))
+      (if (== $2 18)
+        (ok (tup 1 $1))
+        (if (== $2 19)
+          (ok (tup 2 $1))
+          (err "bad type")))))
+
+fn decode_types_loop(Bytes I I I [TypeDef] Rope)->(+ S (* [TypeDef] I Rope)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $4 $1 $5))
+    (let ((at $1)
+          (tr (@take_u8 $0 $1)?)
+          (t (.0 tr))
+          (p1 (.1 tr))
+          (kpair (@decode_type_arity $0 p1 t)?)
+          (cr2 (@take_n_types $0 (.1 kpair) (.0 kpair) $2 (list_new I))?)
+          (children (.0 cr2))
+          (np (.1 cr2))
+          (line (str_concat (@itoa at)
+                  (str_concat " T"
+                    (str_concat (@itoa $2)
+                      (str_concat " tag="
+                        (str_concat (@itoa t)
+                          (str_concat " "
+                            (str_concat (@fmt_int_list children) "\n")))))))))
+      (@decode_types_loop $0 np (w+ $2 1) $3 (list_push $4 (tup t children)) (@rope_push $5 line))))
+
+fn decode_strings_loop(Bytes I I I [S] Rope)->(+ S (* [S] I Rope)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $4 $1 $5))
+    (let ((rr (@take_raw $0 $1)?)
+          (raw (.0 rr))
+          (np (.1 rr))
+          (slen (bytes_len raw))
+          (start (w- np slen))
+          (line (str_concat (@itoa start)
+                  (str_concat " S"
+                    (str_concat (@itoa $2)
+                      (str_concat " bytes="
+                        (str_concat (@itoa slen) "\n")))))))
+      (match (bytes_to_str raw)
+        ((_) (err "invalid UTF8"))
+        ((s) (@decode_strings_loop $0 np (w+ $2 1) $3 (list_push $4 s) (@rope_push $5 line))))))
+
+fn decode_blobs_loop(Bytes I I I [Bytes] Rope)->(+ S (* [Bytes] I Rope)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $4 $1 $5))
+    (let ((rr (@take_raw $0 $1)?)
+          (raw (.0 rr))
+          (np (.1 rr))
+          (blen (bytes_len raw))
+          (start (w- np blen))
+          (line (str_concat (@itoa start)
+                  (str_concat " X"
+                    (str_concat (@itoa $2)
+                      (str_concat " bytes="
+                        (str_concat (@itoa blen) "\n")))))))
+      (@decode_blobs_loop $0 np (w+ $2 1) $3 (list_push $4 raw) (@rope_push $5 line))))
+
+fn map_param_tags([TypeDef] [I] I I [I])->[I] ~ (@pos_rem $3 $2):
+  (if (>= $2 $3) $4
+    (let ((tidx (get_or $1 $2 0))
+          (tag (.0 (get_or $0 tidx (tup 0 (list_new I))))))
+      (@map_param_tags $0 $1 (w+ $2 1) $3 (list_push $4 tag))))
+
+fn is_compile_sig([TypeDef] [I] I)->B:
+  (if (!= (list_len $1) 1) false
+    (if (!= (get_or $1 0 -1) 3) false
+      (let ((out_td (get_or $0 $2 (tup 0 (list_new I))))
+            (ch (.1 out_td)))
+        (if (!= (.0 out_td) 17) false
+          (if (!= (list_len ch) 2) false
+            (let ((t0 (.0 (get_or $0 (get_or ch 0 0) (tup 0 (list_new I)))))
+                  (t1 (.0 (get_or $0 (get_or ch 1 0) (tup 0 (list_new I))))))
+              (& (== t0 4) (== t1 3))))))))
+
+fn skip_mock_u64s(Bytes I I)->R<S,I> ~ (@pos_rem $2 0):
+  (if (<= $2 0) (ok $1)
+    (let ((br (@take_bit $0 $1)?))
+      (if (! (.0 br))
+        (@skip_mock_u64s $0 (.1 br) (w- $2 1))
+        (let ((cr (@take_count $0 (.1 br))?)
+              (sr (@take_slice $0 (.1 cr) (w* (.0 cr) 8))?))
+          (@skip_mock_u64s $0 (.1 sr) (w- $2 1))))))
+
+fn skip_mock_pairs_inner(Bytes I I I I)->R<S,I> ~ (@pos_rem $2 0):
+  (if (<= $2 0) (ok $1)
+    (let ((s1 (@take_index $0 $1 $3)?)
+          (b1 (@take_index $0 (.1 s1) $4)?))
+      (@skip_mock_pairs_inner $0 (.1 b1) (w- $2 1) $3 $4)))
+
+fn skip_mock_pairs(Bytes I I I I)->R<S,I> ~ (@pos_rem $2 0):
+  (if (<= $2 0) (ok $1)
+    (let ((cr (@take_count $0 $1)?)
+          (np (@skip_mock_pairs_inner $0 (.1 cr) (.0 cr) $3 $4)?))
+      (@skip_mock_pairs $0 np (w- $2 1) $3 $4)))
+
+fn decode_nodes_loop(Bytes I I I [TypeDef] I I [Node] {Bytes I} Bytes B Rope B)->(+ S (* [Node] {Bytes I} I Rope B)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $7 $8 $1 $11 $12))
+    (let ((pc $1)
+          (kr (@take_id $0 $1)?)
+          (key (.0 kr))
+          (szr (@take_word $0 (.1 kr))?)
+          (size (.0 szr))
+          (body_start (.1 szr))
+          (end (w+ body_start size))
+          (tbr (@take_bit $0 body_start)?)
+          (is_test (.0 tbr))
+          (acr (@take_count $0 (.1 tbr))?)
+          (ntypes (list_len $4))
+          (tyr (@take_n_types $0 (.1 acr) (.0 acr) ntypes (list_new I))?)
+          (ty (.0 tyr))
+          (outr (@take_index $0 (.1 tyr) ntypes)?)
+          (out (.0 outr))
+          (efr (@take_u8 $0 (.1 outr))?)
+          (effects (.0 efr)))
+      (if (!= (band effects (bxor -1 63)) 0)
+        (err "unknown effect")
+        (let ((params (@map_param_tags $4 ty 0 (list_len ty) (list_new I)))
+              (csig (@is_compile_sig $4 params out))
+              (gcr (@take_count $0 (.1 efr))?)
+              (gr (@take_n_ids $0 (.1 gcr) (.0 gcr) (list_new Bytes))?)
+              (group (.0 gr))
+              (line (str_concat (@itoa pc)
+                      (str_concat " N"
+                        (str_concat (@bytes_to_hex key)
+                          (str_concat " test="
+                            (str_concat (if is_test "true " "false ")
+                              (str_concat (@fmt_int_list ty)
+                                (str_concat " -> "
+                                  (str_concat (@itoa out)
+                                    (str_concat " effects="
+                                      (str_concat (@itoa effects)
+                                        (str_concat " SCC="
+                                          (str_concat (@fmt_scc group) "\n")))))))))))))
+              (rope1 (@rope_push $11 line))
+              (r0 (@decode_region $0 (.1 gr) "dec" ntypes $5 $6 rope1 $12)?)
+              (r1 (@decode_region $0 (.1 r0) "pre" ntypes $5 $6 (.2 r0) (.3 r0))?)
+              (r2 (@decode_region $0 (.1 r1) "post" ntypes $5 $6 (.2 r1) (.3 r1))?)
+              (r3 (@decode_region $0 (.1 r2) "body" ntypes $5 $6 (.2 r2) (.3 r2))?)
+              (mbr (@take_bit $0 (.1 r3))?)
+              (p_after
+                (if (! (.0 mbr))
+                  (.1 mbr)
+                  (let ((pm1 (@skip_mock_u64s $0 (.1 mbr) 2)?)
+                        (pm2 (@skip_mock_pairs $0 pm1 2 $5 $6)?))
+                    pm2))))
+          (if (!= p_after end)
+            (err "node body length")
+            (if (& $10 (! (@bytes_lt $9 key)))
+              (err "unsorted node IDs")
+              (let ((nd (tup key params csig effects group (.0 r0) (.0 r1) (.0 r2) (.0 r3) pc is_test)))
+                (@decode_nodes_loop $0 p_after (w+ $2 1) $3 $4 $5 $6
+                  (list_push $7 nd) (map_put $8 key pc) key true (.2 r3) (.3 r3)))))))))
+
+fn decode_aliases_loop(Bytes I I I [S] {Bytes I} [Alias] S B Rope)->(+ S (* [Alias] I Rope)) ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok (tup $6 $1 $9))
+    (let ((pc $1)
+          (sr (@take_index $0 $1 (list_len $4))?)
+          (aname (get_or $4 (.0 sr) ""))
+          (idr (@take_id $0 (.1 sr))?)
+          (tid (.0 idr))
+          (np (.1 idr))
+          (npc (get_or $5 tid -1)))
+      (if (< npc 0)
+        (err "unknown alias target")
+        (if (& $8 (! (@str_lt $7 aname)))
+          (err "unsorted aliases")
+          (let ((line (str_concat (@itoa pc)
+                        (str_concat " alias "
+                          (str_concat (@rust_debug_str aname)
+                            (str_concat " = "
+                              (str_concat (@itoa npc) "\n")))))))
+            (@decode_aliases_loop $0 np (w+ $2 1) $3 $4 $5
+              (list_push $6 (tup aname tid)) aname true (@rope_push $9 line)))))))
+
+fn decode_certs_loop(Bytes I I I {Bytes I})->R<S,I> ~ (@pos_rem $3 $2):
+  (if (>= $2 $3)
+    (ok $1)
+    (let ((kr (@take_id $0 $1)?)
+          (key (.0 kr)))
+      (if (< (get_or $4 key -1) 0)
+        (err "unknown certificate target")
+        (let ((rr (@take_raw $0 (.1 kr))?))
+          (@decode_certs_loop $0 (.1 rr) (w+ $2 1) $3 $4)))))
+
+; Entry decoder: `payload_sha256` is SHA-256(raw[48..]) precomputed via sha256_block
+fn decode_module(Bytes Bytes)->R<S,DecodedModule>:
+  (let ((blen (bytes_len $0)))
+    (if (> blen 67108864)
+      (err "file exceeds v2 limit")
+      (let ((mr (@take_slice $0 0 8)?))
+        (if (!= (.0 mr) b"4241494641490002")
+          (err "bad v2 magic")
+          (let ((flr (@take_word $0 8)?)
+                (flags (.0 flr)))
+            (if (>= flags 8)
+              (err "invalid flags/reserved")
+              (let ((szr (@take_word $0 12)?)
+                    (size (.0 szr)))
+                (if (!= (w+ size 48) blen)
+                  (err "payload size")
+                  (let ((hr (@take_id $0 16)?)
+                        (hash (.0 hr)))
+                    (if (!= $1 hash)
+                      (err "payload checksum")
+                      (let ((irr (@take_word $0 48)?))
+                        (if (!= (.0 irr) 2)
+                          (err "wrong IR")
+                          (let ((nmr (@take_raw $0 52)?)
+                                (mname (match (bytes_to_str (.0 nmr)) ((_) "") ((s) s)))
+                                (name_ok (match (bytes_to_str (.0 nmr)) ((_) false) ((_) true))))
+                            (if (! name_ok)
+                              (err "module name")
+                              (let ((hdr_line
+                                      (str_concat "v2 "
+                                        (str_concat (@rust_debug_str mname)
+                                          (str_concat " flags="
+                                            (str_concat (@itoa flags)
+                                              (str_concat " length="
+                                                (str_concat (@itoa size)
+                                                  " (absolute decimal offsets)\n")))))))
+                                    (rope0 (@rope_push (@rope_empty) hdr_line))
+                                    (tcr (@take_count $0 (.1 nmr))?)
+                                    (tr (@decode_types_loop $0 (.1 tcr) 0 (.0 tcr) (list_new TypeDef) rope0)?)
+                                    (types (.0 tr))
+                                    (scr (@take_count $0 (.1 tr))?)
+                                    (sr (@decode_strings_loop $0 (.1 scr) 0 (.0 scr) (list_new S) (.2 tr))?)
+                                    (strings (.0 sr))
+                                    (bcr (@take_count $0 (.1 sr))?)
+                                    (br (@decode_blobs_loop $0 (.1 bcr) 0 (.0 bcr) (list_new Bytes) (.2 sr))?)
+                                    (blobs (.0 br))
+                                    (ncr (@take_count $0 (.1 br))?)
+                                    (nr (@decode_nodes_loop $0 (.1 ncr) 0 (.0 ncr) types (list_len strings) (list_len blobs)
+                                          (list_new Node) (map_new Bytes I) b"" false (.2 br) false)?)
+                                    (nodes (.0 nr))
+                                    (node_pcs (.1 nr))
+                                    (holes (.4 nr))
+                                    (acr (@take_count $0 (.2 nr))?)
+                                    (ar (@decode_aliases_loop $0 (.1 acr) 0 (.0 acr) strings node_pcs
+                                          (list_new Alias) "" false (.3 nr))?)
+                                    (aliases (.0 ar))
+                                    (p_after_aliases (.1 ar))
+                                    (p_end
+                                      (if (!= (band flags 2) 0)
+                                        (let ((ccr (@take_count $0 p_after_aliases)?))
+                                          (@decode_certs_loop $0 (.1 ccr) 0 (.0 ccr) node_pcs)?)
+                                        p_after_aliases)))
+                                (if (!= p_end blen)
+                                  (err "trailing payload")
+                                  (if (!= holes (!= (band flags 1) 0))
+                                    (err "inconsistent partial flag")
+                                    (ok (tup flags strings blobs nodes aliases (@rope_finish (.2 ar)))))))))))))))))))))
+
+fn format_inspect(I I I S S)->S:
+  (str_concat (@itoa $0)
+    (str_concat " bytes, "
+      (str_concat (@itoa $1)
+        (str_concat " nodes, "
+          (str_concat (@itoa $2)
+            (str_concat " aliases, SHA256 "
+              (str_concat $3
+                (str_concat "\n" $4))))))))
+
+; ----------------------------------------------------------------------------
+; 4. run.json, input Integer Array, Entry Gate, & result.json Receipt Logic
+; ----------------------------------------------------------------------------
+
+fn format_run_json(I S S S I I B)->S:
+  (str_concat "{\n  \"version\": "
+    (str_concat (@u64_to_str $0)
+      (str_concat ",\n  \"entry\": "
+        (str_concat (@json_quote_str $1)
+          (str_concat ",\n  \"input\": "
+            (str_concat (@json_quote_str $2)
+              (str_concat ",\n  \"compiler\": "
+                (str_concat (@json_quote_str $3)
+                  (str_concat ",\n  \"max_steps\": "
+                    (str_concat (@u64_to_str $4)
+                      (str_concat ",\n  \"max_depth\": "
+                        (str_concat (@u64_to_str $5)
+                          (str_concat ",\n  \"compress\": "
+                            (str_concat (if $6 "true" "false") "\n}"))))))))))))))
+
+fn is_json_ws(I)->B:
+  (| (== $0 32) (== $0 9) (== $0 10) (== $0 13))
+
+fn skip_ws(Bytes I I)->I ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) $1
+    (if (@is_json_ws (@u8_at $0 $1))
+      (@skip_ws $0 (w+ $1 1) $2)
+      $1))
+
+; Parse digits of a signed 64-bit integer using negative accumulator [-2^63..0]
+fn parse_i64_digits(Bytes I I B I B)->(+ S (* I I)) ~ (@pos_rem $2 $1):
+  (let ((c (if (< $1 $2) (@u8_at $0 $1) -1)))
+    (if (& (>= c 48) (<= c 57))
+      (let ((d (w- c 48))
+            (lim_d (if $3 8 7)))
+        (if (| (< $4 -922337203685477580)
+               (& (== $4 -922337203685477580) (> d lim_d)))
+          (err "integer overflow in input")
+          (@parse_i64_digits $0 (w+ $1 1) $2 $3 (w- (w* $4 10) d) true)))
+      (if (! $5)
+        (err "expected integer in input")
+        (ok (tup (if $3 $4 (w- 0 $4)) $1)))))
+
+fn parse_json_i64(Bytes I I)->(+ S (* I I)):
+  (let ((p (@skip_ws $0 $1 $2)))
+    (if (>= p $2)
+      (err "unexpected EOF in input")
+      (let ((c (@u8_at $0 p))
+            (neg (== c 45))
+            (p1 (if neg (w+ p 1) p)))
+        (if (>= p1 $2)
+          (err "unexpected EOF in number")
+          (let ((first (@u8_at $0 p1)))
+            (if (== first 48)
+              (let ((after (w+ p1 1))
+                    (nxt (if (< after $2) (@u8_at $0 after) -1)))
+                (if (& (>= nxt 48) (<= nxt 57))
+                  (err "leading zero in JSON integer")
+                  (ok (tup 0 after))))
+              (if (& (>= first 49) (<= first 57))
+                (@parse_i64_digits $0 p1 $2 neg 0 false)
+                (err "invalid JSON integer"))))))))
+
+fn parse_int_list_elems(Bytes I I [I])->(+ S (* [I] I)) ~ (@pos_rem $2 $1):
+  (let ((r (@parse_json_i64 $0 $1 $2)?)
+        (xs (list_push $3 (.0 r)))
+        (p (@skip_ws $0 (.1 r) $2)))
+    (if (>= p $2)
+      (err "unterminated JSON array")
+      (let ((c (@u8_at $0 p)))
+        (if (== c 93)
+          (ok (tup xs (w+ p 1)))
+          (if (== c 44)
+            (let ((p_next (@skip_ws $0 (w+ p 1) $2)))
+              (if (>= p_next $2)
+                (err "trailing comma or EOF in JSON array")
+                (@parse_int_list_elems $0 p_next $2 xs)))
+            (err "expected ',' or ']' in JSON array"))))))
+
+fn parse_int_args_json(Bytes)->(+ S [I]):
+  (let ((n (bytes_len $0))
+        (p0 (@skip_ws $0 0 n)))
+    (if (| (>= p0 n) (!= (@u8_at $0 p0) 91))
+      (err "expected JSON array of integers")
+      (let ((p1 (@skip_ws $0 (w+ p0 1) n)))
+        (if (>= p1 n)
+          (err "unterminated JSON array")
+          (let ((res (if (== (@u8_at $0 p1) 93)
+                       (tup (list_new I) (w+ p1 1))
+                       (@parse_int_list_elems $0 p1 n (list_new I))?))
+                (pend (@skip_ws $0 (.1 res) n)))
+            (if (!= pend n)
+              (err "trailing characters in JSON input")
+              (ok (.0 res))))))))
+
+fn fmt_json_ints_body([I] I I)->S ~ (@pos_rem $2 $1):
+  (if (>= $1 $2) ""
+    (if (== (w+ $1 1) $2)
+      (@itoa (get_or $0 $1 0))
+      (let ((mid (w+ $1 (>>> (w- $2 $1) 1))))
+        (str_concat (@fmt_json_ints_body $0 $1 mid)
+          (str_concat "," (@fmt_json_ints_body $0 mid $2))))))
+
+fn format_int_args_json([I])->Bytes:
+  (let ((n (list_len $0))
+        (s (if (== n 0) "[]"
+             (str_concat "[" (str_concat (@fmt_json_ints_body $0 0 n) "]")))))
+    (str_to_bytes s))
+
+; Unsigned 64-bit decimal parser (stored in 64-bit two's-complement I)
+fn u64_lt(I I)->B:
+  (let ((sa (< $0 0))
+        (sb (< $1 0)))
+    (if (!= sa sb) sb (< $0 $1)))
+
+fn parse_u64_digits(Bytes I I I B)->(+ S (* I I)) ~ (@pos_rem $2 $1):
+  (let ((c (if (< $1 $2) (@u8_at $0 $1) -1)))
+    (if (& (>= c 48) (<= c 57))
+      (let ((d (w- c 48)))
+        ; u64::MAX = 18446744073709551615; u64::MAX / 10 = 1844674407370955161 = 0x1999999999999999
+        (if (| (@u64_lt 0x1999999999999999 $3)
+               (& (== $3 0x1999999999999999) (> d 5)))
+          (err "u64 overflow")
+          (@parse_u64_digits $0 (w+ $1 1) $2 (w+ (w* $3 10) d) true)))
+      (if (! $4)
+        (err "expected unsigned integer")
+        (ok (tup $3 $1)))))
+
+fn parse_json_u64(Bytes I I)->(+ S (* I I)):
+  (let ((p (@skip_ws $0 $1 $2)))
+    (if (>= p $2)
+      (err "unexpected EOF")
+      (let ((first (@u8_at $0 p)))
+        (if (== first 48)
+          (let ((after (w+ p 1))
+                (nxt (if (< after $2) (@u8_at $0 after) -1)))
+            (if (& (>= nxt 48) (<= nxt 57))
+              (err "leading zero")
+              (ok (tup 0 after))))
+          (if (& (>= first 49) (<= first 57))
+            (@parse_u64_digits $0 p $2 0 false)
+            (err "expected unsigned integer"))))))
+
+fn hex_val(I)->I:
+  (if (& (>= $0 48) (<= $0 57)) (w- $0 48)
+    (if (& (>= $0 97) (<= $0 102)) (w+ (w- $0 97) 10)
+      (if (& (>= $0 65) (<= $0 70)) (w+ (w- $0 65) 10) -1)))
+
+fn encode_utf8_cp(I)->R<S,S>:
+  (if (& (>= $0 0xd800) (<= $0 0xdfff))
+    (err "surrogate in JSON string")
+    (let ((bs (if (< $0 0x80)
+                (@byte_of $0)
+                (if (< $0 0x800)
+                  (bytes_concat (@byte_of (bor 0xc0 (>>> $0 6)))
+                                (@byte_of (bor 0x80 (band $0 0x3f))))
+                  (bytes_concat
+                    (bytes_concat (@byte_of (bor 0xe0 (>>> $0 12)))
+                                  (@byte_of (bor 0x80 (band (>>> $0 6) 0x3f))))
+                    (@byte_of (bor 0x80 (band $0 0x3f))))))))
+      (match (bytes_to_str bs)
+        ((_) (err "invalid UTF-8 escape"))
+        ((s) (ok s)))))
+
+fn parse_u4_hex(Bytes I I)->R<S,I>:
+  (if (> (w+ $1 4) $2)
+    (err "truncated unicode escape")
+    (let ((h0 (@hex_val (@u8_at $0 $1)))
+          (h1 (@hex_val (@u8_at $0 (w+ $1 1))))
+          (h2 (@hex_val (@u8_at $0 (w+ $1 2))))
+          (h3 (@hex_val (@u8_at $0 (w+ $1 3)))))
+      (if (| (< h0 0) (< h1 0) (< h2 0) (< h3 0))
+        (err "invalid hex in unicode escape")
+        (ok (bor (bor (<< h0 12) (<< h1 8)) (bor (<< h2 4) h3))))))
+
+fn parse_json_str_loop(Bytes I I Rope)->(+ S (* S I)) ~ (@pos_rem $2 $1):
+  (if (>= $1 $2)
+    (err "unterminated JSON string")
+    (let ((c (@u8_at $0 $1)))
+      (if (== c 34)
+        (ok (tup (@rope_finish $3) (w+ $1 1)))
+        (if (< c 32)
+          (err "unescaped control character in JSON string")
+          (if (== c 92)
+            (if (>= (w+ $1 1) $2)
+              (err "truncated escape in JSON string")
+              (let ((esc (@u8_at $0 (w+ $1 1))))
+                (case esc
+                  (34 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "\"")))
+                  (92 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "\\")))
+                  (47 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "/")))
+                  (98 (let ((bs (@encode_utf8_cp 8)?))
+                        (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 bs))))
+                  (102 (let ((ff (@encode_utf8_cp 12)?))
+                         (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 ff))))
+                  (110 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "\n")))
+                  (114 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "\r")))
+                  (116 (@parse_json_str_loop $0 (w+ $1 2) $2 (@rope_push $3 "\t")))
+                  (117 (let ((cp (@parse_u4_hex $0 (w+ $1 2) $2)?)
+                             (s (@encode_utf8_cp cp)?))
+                         (@parse_json_str_loop $0 (w+ $1 6) $2 (@rope_push $3 s))))
+                  (_ (err "invalid JSON escape")))))
+            (let ((cw (@utf8_char_at $0 $1))
+                  (w (if (< (.1 cw) 1) 1 (.1 cw)))
+                  (next (w+ $1 w)))
+              (if (> next $2)
+                (err "truncated UTF-8 in JSON string")
+                (match (bytes_slice $0 $1 next)
+                  ((_) (err "bad slice"))
+                  ((sl) (match (bytes_to_str sl)
+                          ((_) (err "invalid UTF-8 in JSON string"))
+                          ((ch) (@parse_json_str_loop $0 next $2 (@rope_push $3 ch)))))))))))))
+
+fn parse_json_str(Bytes I I)->(+ S (* S I)):
+  (let ((p (@skip_ws $0 $1 $2)))
+    (if (| (>= p $2) (!= (@u8_at $0 p) 34))
+      (err "expected JSON string")
+      (@parse_json_str_loop $0 (w+ p 1) $2 (@rope_empty))))
+
+fn parse_json_bool(Bytes I I)->(+ S (* B I)):
+  (let ((p (@skip_ws $0 $1 $2)))
+    (if (& (<= (w+ p 4) $2)
+           (== (match (bytes_slice $0 p (w+ p 4)) ((_) b"") ((s) s)) b"74727565"))
+      (ok (tup true (w+ p 4)))
+      (if (& (<= (w+ p 5) $2)
+             (== (match (bytes_slice $0 p (w+ p 5)) ((_) b"") ((s) s)) b"66616c7365"))
+        (ok (tup false (w+ p 5)))
+        (err "expected JSON boolean"))))
+
+; Parse run.json fields with deny_unknown_fields + exact canonical pretty format check
+fn parse_run_fields(Bytes I I {S B} RunConfig)->(+ S (* RunConfig I)) ~ (@pos_rem $2 $1):
+  (let ((kr (@parse_json_str $0 $1 $2)?)
+        (key (.0 kr))
+        (p1 (@skip_ws $0 (.1 kr) $2)))
+    (if (| (>= p1 $2) (!= (@u8_at $0 p1) 58))
+      (err "expected ':' in run.json")
+      (if (get_or $3 key false)
+        (err "duplicate field in run.json")
+        (let ((nseen (map_put $3 key true))
+              (p2 (w+ p1 1))
+              (upd
+                (case key
+                  ("version" (let ((vr (@parse_json_u64 $0 p2 $2)?))
+                               (ok (tup (tup (.0 vr) (.1 $4) (.2 $4) (.3 $4) (.4 $4) (.5 $4) (.6 $4)) (.1 vr)))))
+                  ("entry" (let ((sr (@parse_json_str $0 p2 $2)?))
+                             (ok (tup (tup (.0 $4) (.0 sr) (.2 $4) (.3 $4) (.4 $4) (.5 $4) (.6 $4)) (.1 sr)))))
+                  ("input" (let ((sr (@parse_json_str $0 p2 $2)?))
+                             (ok (tup (tup (.0 $4) (.1 $4) (.0 sr) (.3 $4) (.4 $4) (.5 $4) (.6 $4)) (.1 sr)))))
+                  ("compiler" (let ((sr (@parse_json_str $0 p2 $2)?))
+                                (ok (tup (tup (.0 $4) (.1 $4) (.2 $4) (.0 sr) (.4 $4) (.5 $4) (.6 $4)) (.1 sr)))))
+                  ("max_steps" (let ((vr (@parse_json_u64 $0 p2 $2)?))
+                                 (ok (tup (tup (.0 $4) (.1 $4) (.2 $4) (.3 $4) (.0 vr) (.5 $4) (.6 $4)) (.1 vr)))))
+                  ("max_depth" (let ((vr (@parse_json_u64 $0 p2 $2)?))
+                                 (ok (tup (tup (.0 $4) (.1 $4) (.2 $4) (.3 $4) (.4 $4) (.0 vr) (.6 $4)) (.1 vr)))))
+                  ("compress" (let ((br (@parse_json_bool $0 p2 $2)?))
+                                (ok (tup (tup (.0 $4) (.1 $4) (.2 $4) (.3 $4) (.4 $4) (.5 $4) (.0 br)) (.1 br)))))
+                  (_ (err "unknown field in run.json"))))
+              (upair upd?)
+              (ncfg (.0 upair))
+              (p3 (@skip_ws $0 (.1 upair) $2)))
+          (if (>= p3 $2)
+            (err "unterminated run.json")
+            (let ((sep (@u8_at $0 p3)))
+              (if (== sep 125)
+                (if (!= (map_len nseen) 7)
+                  (err "missing field in run.json")
+                  (ok (tup ncfg (w+ p3 1))))
+                (if (== sep 44)
+                  (@parse_run_fields $0 (w+ p3 1) $2 nseen ncfg)
+                  (err "expected ',' or '}' in run.json")))))))))
+
+fn parse_and_validate_run_json(Bytes)->R<S,RunConfig>:
+  (let ((n (bytes_len $0))
+        (p0 (@skip_ws $0 0 n)))
+    (if (| (>= p0 n) (!= (@u8_at $0 p0) 123))
+      (err "expected JSON object in run.json")
+      (let ((init_cfg (tup 0 "" "" "" 0 0 false))
+            (pr (@parse_run_fields $0 (w+ p0 1) n (map_new S B) init_cfg)?)
+            (cfg (.0 pr))
+            (pend (@skip_ws $0 (.1 pr) n)))
+        (if (!= pend n)
+          (err "trailing characters in run.json")
+          (let ((ver (.0 cfg))
+                (depth (.5 cfg))
+                (pretty (@format_run_json ver (.1 cfg) (.2 cfg) (.3 cfg) (.4 cfg) depth (.6 cfg))))
+            (if (| (!= ver 1) (== depth 0) (@u64_lt 4096 depth) (!= $0 (str_to_bytes pretty)))
+              (err "bad run specification")
+              (ok cfg)))))))
+
+fn check_entry_gate(I B B B B)->S:
+  (if (!= (band $0 6) 0)
+    "E_UNSUPPORTED_CERTIFICATES"
+    (if (| (& $2 (! $3)) (& (! $2) (! $4)))
+      "E_ENTRY_SIGNATURE"
+      (if (& $2 (| (!= (band $0 1) 0) $1))
+        "E_PARTIAL_OR_EFFECTFUL_COMPILER"
+        "")))
+
+fn format_reject(S)->S:
+  (str_concat "REJECT " (@rust_debug_str $0))
+
+fn format_receipts(S S I I I I S B I S)->(* S S):
+  (let ((claim "\"execution only; no general compiler or safety proof\"")
+        (qcfg  (@json_quote_str $6))
+        (qstat (@json_quote_str $0))
+        (qval  (@json_quote_str $1))
+        (s_csteps (@u64_to_str $3))
+        (s_rows   (@u64_to_str $4))
+        (s_steps  (@u64_to_str $2))
+        (s_vols   (@u64_to_str $5))
+        (s_obytes (if $7 (@u64_to_str $8) "null"))
+        (s_osha   (if $7 (@json_quote_str $9) "null"))
+        (pretty
+          (@rope_finish
+            (@rope_push (@rope_push (@rope_push (@rope_push (@rope_push
+            (@rope_push (@rope_push (@rope_push (@rope_push (@rope_push
+            (@rope_push (@rope_empty)
+              (str_concat "{\n  \"claim\": " (str_concat claim ",\n")))
+              (str_concat "  \"config_sha256\": " (str_concat qcfg ",\n")))
+              (str_concat "  \"contract_steps\": " (str_concat s_csteps ",\n")))
+              (str_concat "  \"output_bytes\": " (str_concat s_obytes ",\n")))
+              (str_concat "  \"output_sha256\": " (str_concat s_osha ",\n")))
+              (str_concat "  \"rows\": " (str_concat s_rows ",\n")))
+              (str_concat "  \"status\": " (str_concat qstat ",\n")))
+              (str_concat "  \"steps\": " (str_concat s_steps ",\n")))
+              (str_concat "  \"value\": " (str_concat qval ",\n")))
+              (str_concat "  \"volumes\": " (str_concat s_vols "\n")))
+              "}")))
+        (compact
+          (@rope_finish
+            (@rope_push (@rope_push (@rope_push (@rope_push (@rope_push
+            (@rope_push (@rope_push (@rope_push (@rope_push (@rope_push
+            (@rope_push (@rope_empty)
+              (str_concat "{\"claim\":" (str_concat claim ",")))
+              (str_concat "\"config_sha256\":" (str_concat qcfg ",")))
+              (str_concat "\"contract_steps\":" (str_concat s_csteps ",")))
+              (str_concat "\"output_bytes\":" (str_concat s_obytes ",")))
+              (str_concat "\"output_sha256\":" (str_concat s_osha ",")))
+              (str_concat "\"rows\":" (str_concat s_rows ",")))
+              (str_concat "\"status\":" (str_concat qstat ",")))
+              (str_concat "\"steps\":" (str_concat s_steps ",")))
+              (str_concat "\"value\":" (str_concat qval ",")))
+              (str_concat "\"volumes\":" s_vols))
+              "}"))))
+    (tup pretty compact))
+
+; ----------------------------------------------------------------------------
+; 5. Zero-Allocation VM Scalar Semantics & Contract Rules (0 bytes ktr_alloc!)
+; ----------------------------------------------------------------------------
+
+; max.saturating_mul(8).max(500000) in unsigned 64-bit arithmetic
+fn vm_contract_limit(I)->I:
+  (let ((sat_max (if (!= (band (>>> $0 61) 7) 0) -1 (<< $0 3))))
+    (if (@u64_lt sat_max 500000) 500000 sat_max))
+
+; 0 = ok, 1 = E_DEC_NEGATIVE, 2 = E_DEC_NOT_DECREASING
+fn vm_check_decrease(I I)->I:
+  (if (< $0 0) 1 (if (>= $0 $1) 2 0))
+
+; Error check for integer ops 16..=30: 0 = ok, 1 = E_OVERFLOW, 2 = E_DIV_ZERO
+fn vm_int_err(I I I)->I:
+  (case $0
+    (16 (let ((r (w+ $1 $2)))
+          (if (< (band (bxor $1 r) (bxor $2 r)) 0) 1 0)))
+    (17 (let ((r (w- $1 $2)))
+          (if (< (band (bxor $1 $2) (bxor $1 r)) 0) 1 0)))
+    (18 (if (| (== $1 0) (== $2 0)) 0
+          (if (| (& (== $1 -9223372036854775808) (== $2 -1))
+                 (& (== $1 -1) (== $2 -9223372036854775808)))
+            1
+            (let ((r (w* $1 $2)))
+              (if (!= (sdiv_or r $2 0) $1) 1 0)))))
+    ((19 20) (if (== $2 0) 2
+               (if (& (== $1 -9223372036854775808) (== $2 -1)) 1 0)))
+    (21 (if (== $1 -9223372036854775808) 1 0))
+    (_ 0))
+
+; Result value for integer ops 16..=30 (called when vm_int_err == 0)
+fn vm_int_val(I I I)->I:
+  (case $0
+    ((16 22) (w+ $1 $2))
+    ((17 23) (w- $1 $2))
+    ((18 24) (w* $1 $2))
+    (19 (sdiv_or $1 $2 0))
+    (20 (smod_or $1 $2 0))
+    (21 (w- 0 $1))
+    (25 (band $1 $2))
+    (26 (bor $1 $2))
+    (27 (bxor $1 $2))
+    (28 (<< $1 (band $2 63)))
+    (29 (>> $1 (band $2 63)))
+    (30 (>>> $1 (band $2 63)))
+    (_ 0))
+
+; ----------------------------------------------------------------------------
+; 6. Built-in Verification Self-Tests
+; ----------------------------------------------------------------------------
+
+test sha256_vectors:(do
+  (assert (== (@sha256_hex b"")
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"))
+  (assert (== (@sha256_hex (str_to_bytes "abc"))
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"))
+  (assert (== (@sha256_hex (str_to_bytes "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"))
+    "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1")))
+
+test leb_and_escaping:(do
+  (assert (== (@rust_debug_str "a\"b\\c'd\n") "\"a\\\"b\\\\c'd\\n\""))
+  (assert (== (@json_quote_str "a\"b\\c'd\n") "\"a\\\"b\\\\c'd\\n\""))
+  (assert (== (@u64_to_str -1) "18446744073709551615"))
+  (assert (== (@take_uleb b"ac02" 0) (ok (+ S (* I I)) (tup 300 2))))
+  (assert (== (@take_uleb b"8000" 0) (err (+ S (* I I)) "nonminimal ULEB")))
+  (assert (== (@take_sleb b"8080808080808080807f" 0) (ok (+ S (* I I)) (tup -9223372036854775808 10))))
+  (assert (== (@take_sleb b"80808080808080808001" 0) (err (+ S (* I I)) "SLEB overflow"))))
+
+test json_and_arith:(do
+  (assert (== (@parse_int_args_json (str_to_bytes "[-9223372036854775808, 0, 9223372036854775807]"))
+    (ok (+ S [I]) (list I -9223372036854775808 0 9223372036854775807))))
+  (assert (== (@format_int_args_json (list I -7 3 42)) (str_to_bytes "[-7,3,42]")))
+  (assert (== (@vm_int_err 16 9223372036854775807 1) 1))
+  (assert (== (@vm_int_err 19 -9223372036854775808 -1) 1))
+  (assert (== (@vm_int_err 19 10 0) 2))
+  (assert (== (@vm_int_val 30 -1 57) 127))
+  (assert (== (@vm_check_decrease -1 0) 1))
+  (assert (== (@vm_check_decrease 5 5) 2))
+  (assert (== (@vm_check_decrease 4 5) 0))
+  (assert (== (@vm_contract_limit 10) 500000))
+  (assert (== (@vm_contract_limit 1000000) 8000000)))

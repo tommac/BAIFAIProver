@@ -1,21 +1,33 @@
-P = target/release/baifaiprover
+TARGET_DIR ?= target
+P = $(TARGET_DIR)/release/baifaiprover
 BAIFAI_REPO ?=
-HISTORY_REPO = $(if $(BAIFAI_REPO),$(BAIFAI_REPO),../baifai)
+DEFAULT_REPO = $(if $(wildcard ../baifai/target/baifai/rebuilt.bf),../baifai,../../..)
+HISTORY_REPO = $(if $(BAIFAI_REPO),$(BAIFAI_REPO),$(DEFAULT_REPO))
+BAIFAI_BIN = $(HISTORY_REPO)/target/release/baifai
+BAIFAI_GUEST = $(HISTORY_REPO)/target/baifai/rebuilt.bf
 ARCHIVED = 92054d7585a73d4b097bd2fd422bffffcf3c63d6
 CURRENT = c3716bd3fb1e9a69dfb2fb1a3dcb9ed0d79c6f92
 HISTORY = 2184a5460c33cbfae1d86293f8a9c310427fb6c0
-CARGO_FLAGS = --locked --offline
+CC ?= clang
+CFLAGS = -std=c11 -O3 -Wall -Wextra -Werror -DKTR_ARENA_BYTES=268435456u -DBAIFAIPROVER_ROOT="\"$(CURDIR)\""
 export PYTHONDONTWRITEBYTECODE = 1
 
-.PHONY: build test prove verify replay verify-archives verify-history package reader
+.PHONY: build regen test prove verify replay verify-archives verify-history package reader
 
-build:
-	cargo build --release $(CARGO_FLAGS)
+build: $(P)
+
+regen:
+	BAIFAI_COMPILER="$(BAIFAI_GUEST)" "$(BAIFAI_BIN)" assemble prover/prover.bfc prover/prover.bf --no-cache --json >/dev/null
+	"$(BAIFAI_BIN)" run prover/prover.bf --no-cache --json >/dev/null
+	"$(BAIFAI_BIN)" bindgen prover/prover.bf --targets c11 --out prover/c11 --no-cache --json >/dev/null
+	rm -f prover/c11/ktr_ps5_pal.h
+
+$(P): prover/shim.c prover/c11/ktr_guest.c prover/c11/ktr_abi.h
+	@test -z "$$(find . -not -path './target*' -not -path './output*' -not -path './tmp*' -not -path './.git*' \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \))" || (echo "E_ZERO_RUST: Rust/Cargo files forbidden in BAIFAIProver" >&2; exit 1)
+	@mkdir -p $(dir $(P))
+	$(CC) $(CFLAGS) -I prover/c11 prover/shim.c prover/c11/ktr_guest.c -lpthread -o $(P)
 
 test: build
-	cargo fmt --check
-	cargo clippy $(CARGO_FLAGS) --all-targets -- -D warnings
-	cargo test $(CARGO_FLAGS) --release
 	python3 tools/run_tests.py "$(BAIFAI_REPO)"
 
 prove: build

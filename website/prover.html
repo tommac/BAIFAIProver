@@ -78,7 +78,7 @@
   <h2 id="downloads">Download and run</h2>
   <p id="license"><strong>Tom Maciejewski</strong> (tom@certXiv.org) is the creator and developer of both <a href="https://github.com/tommac/baifai/blob/main/LICENSE">BAIFAI</a> and <a href="https://github.com/tommac/BAIFAIProver/blob/main/LICENSE">BAIFAIProver</a>. Both projects use the MIT License. You can use, change and distribute the software, including in commercial products. Keep the copyright and permission notices in copies or substantial portions.</p>
   <p>Each project runs independently. To get started without installing anything, <a href="/prover/reader/">open the Reader</a>.</p>
-  <p>On macOS or Linux, install <a href="https://rustup.rs/">Rust with Cargo</a>, Python 3.9 or newer, Make and a C linker. Use Xcode Command Line Tools on macOS or the build tools for your Linux distribution. The first build needs internet access.</p>
+  <p>On macOS or Linux, install a C11 compiler (<code>clang</code>), Python 3.9 or newer, and Make. Use Xcode Command Line Tools on macOS or the standard build tools for your Linux distribution. Both projects build offline with zero Rust or Cargo dependencies.</p>
   <p>To <a href="#together">check a build with both projects</a>, extract both ZIPs into the same folder before building. Start each example in a new terminal in that folder.</p>
   <div class="kits">
    <article aria-labelledby="language-kit">
@@ -109,7 +109,6 @@ target/release/baifai run examples/core.bf --json</code></pre>
     <div class="snippet">
      <button type="button" class="copy" aria-label="Copy Prover commands"><span aria-live="polite">Copy</span></button>
      <pre tabindex="0"><code>cd BAIFAIProver-main
-cargo fetch --locked
 make build
 mkdir -p output
 P=target/release/baifaiprover
