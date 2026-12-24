@@ -40,6 +40,20 @@ slot 0 of its destination. Registers persist across jumps.
 | B5 | Inject slot 0 at tag 0 to %7. Return %7. |
 | B6 | Copy slot 0 to %8. Encode %5 to %9. Inject %9 at tag 1 to %10. Return %10. |
 
+## The latest edition
+
+`fixtures/latest.bf2.json` is the compiler that BAIFAI's promotion gate runs
+today. It adds the `fs.write` effect. Its entry record has the same seven
+blocks and `exact_latest` checks all 299 bytes. The record starts at 44244.
+The four passes start at 37399 (wire.parse_document), 59780
+(hash.integrate_wire_doc), 93901 (check.check_module) and 27156
+(bf.encode_module). The type pool moved, so the document slot type is 60 and
+the module slot type is 33. Both name the same types as before.
+
+The gate records and replays this compiler compiling itself on every run. The
+archived records, printed books and Reader still cover the maintained edition
+only.
+
 ## Proof by cases
 
 If parsing returns a diagnostic, B1 returns it unchanged and no later
@@ -59,11 +73,11 @@ that the source and output admit exactly the same observation.
 
 ## Exact scope
 
-Lean checks the two serialized entry records with `exact_seed` and
-`exact_current`. The same block list drives the specialized interpreter
+Lean checks the serialized entry records with `exact_seed`,
+`exact_current` and `exact_latest`. The same block list drives the specialized interpreter
 in `order` and `success_iff`. The final theorem `preserves` is conditional
 on the four premises above. It establishes the composition rule and leaves
 each premise open for the actual passes. The model excludes nonreturning
 calls, resource exhaustion and traps. The byte comparisons to the actual
 compiler images are made externally. A full VM refinement theorem and
-proofs of the two compilers' individual pass bodies remain open.
+proofs of the compilers' individual pass bodies remain open.

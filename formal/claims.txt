@@ -12,6 +12,7 @@ BAIFAIProver.Pilot.model_agrees
 BAIFAIProver.Pilot.output300
 BAIFAIProver.Pilot.short_fuel
 BAIFAIProver.Pipeline.exact_current
+BAIFAIProver.Pipeline.exact_latest
 BAIFAIProver.Pipeline.exact_seed
 BAIFAIProver.Pipeline.order
 BAIFAIProver.Pipeline.preserves

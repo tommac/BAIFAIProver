@@ -31,7 +31,7 @@ The recorder produces a finite derivation of one execution under the [published 
 | [Archived compiler](evidence/archived-bootstrap.json) and [maintained compiler](evidence/current-bootstrap.json) | 13 runs, 808,536,085 rows replayed |
 | [Maintained compiler compiling itself](docs/RESULTS.md) | 171,823 output bytes, identical across three generations |
 | [Historical assemblies](evidence/revisions-latest.json) | 46 byte comparisons matched across 9 revisions |
-| [Lean proof inventory](formal/claims.txt) | 50 theorems and one definition audited |
+| [Lean proof inventory](formal/claims.txt) | 51 theorems and one definition audited |
 
 The compiler entry proof establishes pass order and error propagation. Its semantic preservation conclusion depends on the individual pass specifications. Proving the actual bodies of all four passes and their correspondence with the complete VM remains open. A reconstructed build also cannot authenticate an unrecorded historical execution.
 

@@ -1,4 +1,4 @@
-"""Navigation for the four outer calls of the two pinned self-hosted compilers."""
+"""Navigation for the four outer calls of the pinned self-hosted compilers."""
 import argparse
 import json
 from pathlib import Path
@@ -6,7 +6,8 @@ import re
 import subprocess
 
 COMPILERS = {'be62f1b7813237eea17bd6c919c455e08908b1d27550ae9c3607e8a5056f240b',
-             '4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0'}
+             '4542965b0d9f24e64b836ee3ffa89f052a994f8381b8c882ae52fd8ca6906fe0',
+             'e1ecab6985814e6b205fd3bec2028c1e03b266cdecf5625962798b85ef128beb'}
 NAMES = ('wire.parse_document', 'hash.integrate_wire_doc', 'check.check_module', 'bf.encode_module')
 
 

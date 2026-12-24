@@ -223,7 +223,7 @@ module embeds pilot-300.txt. Editing only the transcript can leave a cached
 build unchanged. The project uses the bundled standard library.
 
 The optional `make replay` sends the same proof export to Lean's checker
-and Lean4Lean. The 51 named declarations comprise 50 theorems and the dense
+and Lean4Lean. The 52 named declarations comprise 51 theorems and the dense
 numbering definition. Their dependencies include library declarations.
 Both checks still require matching the statements and models to the task.
 

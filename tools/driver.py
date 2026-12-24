@@ -31,8 +31,10 @@ def bind_pilot(project):
         if seed[start:start+size]!=literal_bytes(module,name):
             raise ValueError(f'different Lean literal at seed byte {start}')
     current=(ROOT/'fixtures/current.bf2.json').read_bytes()
+    latest=(ROOT/'fixtures/latest.bf2.json').read_bytes()
     for tag,source,binary,start in [('Seed',(ROOT/'fixtures/seed.wire.json').read_bytes(),seed,57073),
-                                    ('Current',current,correspondence.encode(current),87785)]:
+                                    ('Current',current,correspondence.encode(current),87785),
+                                    ('Latest',latest,correspondence.encode(latest),44244)]:
         model,_=correspondence.verify(source,binary)
         body=literal_bytes('Pipeline','raw'+tag)
         if correspondence.sha(binary).hex() not in passes.COMPILERS or binary[start:start+299]!=body:
